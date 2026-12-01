@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Resgate 24 Horas - Socorro Rápido</title>
     <link rel="manifest" href="./manifest.json">
-    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-    <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
-    <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png">
-    <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="./ícone-192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="./ícone-512.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="./ícone-192.png">
+    <link rel="apple-touch-icon" sizes="512x512" href="./ícone-512.png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -162,7 +162,7 @@
         <header>
             <button class="admin-corner-btn" onclick="openAdminLoginModal()" title="Painel Admin"><i class="fa-solid fa-lock"></i></button>
             <div class="header-brand-row">
-                <img src="./icon-192.png" alt="Ícone Resgate 24 Horas" class="header-brand-icon">
+                <img src="./ícone-192.png" alt="Ícone Resgate 24 Horas" class="header-brand-icon">
                 <h1><i class="fa-solid fa-truck-fast"></i> Resgate 24 Horas</h1>
             </div>
             <p>Socorro Mecânico na Rodovia e Cidade</p>
@@ -205,7 +205,7 @@
                 </div>
             </div>
 
-            <!-- MODAL PRÉ-ENTRADA DO GUINCHO (FOTO DO GUINCHO + DOCUMENTO DO GUINCHO) -->
+            <!-- MODAL PRÉ-ENTRADA DO GUINCHO -->
             <div id="modal-winch-precheck" class="modal-overlay">
                 <div class="modal-content">
                     <div class="modal-title" style="color:#1e3a8a;"><i class="fa-solid fa-truck-ramp-box"></i> Verificação do Guincho</div>
@@ -239,7 +239,7 @@
                 <div class="modal-content">
                     <div class="modal-title"><i class="fa-solid fa-shield-halved"></i> Painel do Administrador</div>
                     <label>PIN de Acesso Admin:</label>
-                    <input type="password" id="admin-login-pass" placeholder="Digite o PIN" style="text-align:center; font-size:16px;" maxlength="4">
+                    <input type="password" id="admin-login-pass" placeholder="Digite o PIN" style="text-align:center; font-size:16px;" maxlength="6">
                     <div style="display: flex; gap: 8px; margin-top: 15px;">
                         <button type="button" class="btn-primary" style="background: rgba(100, 116, 139, 0.8); margin-top:0;" onclick="closeAdminLoginModal()">Voltar</button>
                         <button type="button" class="btn-primary" style="margin-top:0;" onclick="verifyAdminLogin()">Acessar Gestão</button>
@@ -251,7 +251,6 @@
             <div id="role-admin-dashboard" class="screen" style="padding: 15px;">
                 <button class="btn-back" onclick="goToWelcome()"><i class="fa-solid fa-arrow-left"></i> Sair do Painel Admin</button>
                 
-                <!-- FATURAMENTO CENTRAL CLICÁVEL PARA ABRIR GRÁFICO DE MESES E SEMANAS -->
                 <div class="wallet-card" onclick="openRevenueChartModal()" style="background: linear-gradient(135deg, rgba(220, 38, 38, 0.88), rgba(153, 27, 27, 0.92)); cursor: pointer;" title="Toque para ver gráficos por mês e semana">
                     <div style="display: flex; justify-content: space-between; align-items: center;">
                         <span style="font-size: 12px; opacity: 0.95;"><i class="fa-solid fa-chart-line"></i> Faturamento Central (Plataforma)</span>
@@ -261,7 +260,6 @@
                     <p style="font-size: 11px; opacity: 0.9;">Toque aqui para abrir o gráfico de faturamento por meses e semanas • CNPJ 70.004.251/0001-20</p>
                 </div>
 
-                <!-- SOLICITAÇÕES DE RESGATE / SAQUE PARA O ADMINISTRADOR PAGAR VIA PIX -->
                 <div class="card">
                     <h2><span><i class="fa-solid fa-money-bill-transfer"></i> Solicitações de Resgate (Pix)</span></h2>
                     <p style="font-size: 11px; color: #333; margin-bottom: 8px;">Veja quem pediu o resgate, o valor e copie a chave Pix para transferir facilmente.</p>
@@ -281,7 +279,6 @@
                     </div>
                 </div>
 
-                <!-- PROFISSIONAIS CONECTADOS (CLICÁVEIS PARA VER DADOS COMPLETOS) -->
                 <div class="card">
                     <h2><span><i class="fa-solid fa-user-check"></i> Profissionais Conectados</span></h2>
                     <p style="font-size: 11px; color: #333; margin-bottom: 6px;">Toque em qualquer profissional conectado para ver todos os dados dele.</p>
@@ -290,7 +287,6 @@
                     </div>
                 </div>
 
-                <!-- SEÇÃO: OFICINAS JÁ CADASTRADAS (VER, EDITAR E CRAVAR GPS NA HORA) -->
                 <div class="card">
                     <h2><span><i class="fa-solid fa-warehouse"></i> Oficinas Cadastradas</span></h2>
                     <p style="font-size: 11px; color: #333; margin-bottom: 8px;">Edite dados, corrija coordenadas ou clique em <b>Cravar GPS</b> quando estiver em frente à oficina.</p>
@@ -336,7 +332,7 @@
                 </div>
             </div>
 
-            <!-- MODAL GRÁFICO DE FATURAMENTO (MESES E SEMANAS) -->
+            <!-- MODAL GRÁFICO DE FATURAMENTO -->
             <div id="modal-revenue-chart" class="modal-overlay">
                 <div class="modal-content">
                     <div class="modal-title" style="color:#b91c1c;"><i class="fa-solid fa-chart-column"></i> Faturamento da Plataforma</div>
@@ -354,7 +350,7 @@
                 </div>
             </div>
 
-            <!-- MODAL DETALHES DO PROFISSIONAL CONECTADO (ADMIN) -->
+            <!-- MODAL DETALHES DO PROFISSIONAL CONECTADO -->
             <div id="modal-connected-pro-detail" class="modal-overlay">
                 <div class="modal-content">
                     <div class="modal-title" style="color:#1e3a8a;"><i class="fa-solid fa-id-badge"></i> Dados do Profissional</div>
@@ -370,7 +366,7 @@
                 </div>
             </div>
 
-            <!-- MODAL EDITAR OFICINA CADASTRADA (ADMIN) -->
+            <!-- MODAL EDITAR OFICINA CADASTRADA -->
             <div id="modal-edit-shop" class="modal-overlay">
                 <div class="modal-content">
                     <div class="modal-title"><i class="fa-solid fa-pen-to-square"></i> Editar Oficina Cadastrada</div>
@@ -581,7 +577,6 @@
                 
                 <div id="mech-main-content">
                     
-                    <!-- CARTEIRA DIGITAL COM FLUXO DE SAQUE / RESGATE -->
                     <div class="wallet-card wallet-card-mech" onclick="toggleWithdrawPanel()">
                         <div style="display: flex; justify-content: space-between; align-items: center;">
                             <span style="font-size: 12px; opacity: 0.95;"><i class="fa-solid fa-wallet"></i> Minha Carteira (Saldo Líquido)</span>
@@ -628,7 +623,6 @@
                             <button type="button" id="toggle-profile-view-btn" onclick="toggleMechProfileEdit()" style="background: rgba(2, 136, 209, 0.78); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.7); color:#fff; padding:5px 12px; border-radius:50px; font-size:11px; cursor:pointer; display:none;"><i class="fa-solid fa-pen"></i> Editar Dados</button>
                         </h2>
 
-                        <!-- AVISO QUE DESAPARECE APÓS CONFIRMAR DADOS + FOTO NÍTIDA -->
                         <div id="mech-photo-trust-alert" class="photo-trust-alert">
                             📸 <b>Atenção Profissionais (Mecânicos, Motos e Guinchos):</b> É obrigatório enviar uma foto <b>bonita e bem iluminada</b> da sua <b>oficina, moto ou guincho</b> para que o cliente reconheça quem está indo atender e sinta <b>segurança total</b> no socorro. Após confirmar os dados e a foto, este aviso sai da tela.
                         </div>
@@ -693,7 +687,6 @@
                         <div id="orders-container" style="margin-top: 8px;"></div>
                     </div>
 
-                    <!-- PARTE DE BAIXO: CHAMADOS JÁ REALIZADOS E VALORES JÁ PAGOS -->
                     <div class="card card-mech">
                         <h2><span><i class="fa-solid fa-circle-check"></i> Chamados Realizados & Valores Pagos</span></h2>
                         <p style="font-size: 11px; color: #333; margin-bottom: 8px;">Histórico salvo dos serviços concluídos e valores creditados/pagos.</p>
@@ -893,8 +886,8 @@
         var currentMechanic = null;
         var activeOrderId = null;
         var isOnline = false;
-        var mapClient;
-        var mapMechanic;
+        var mapClient = null;
+        var mapMechanic = null;
         var mechLiveMarker = null;
         var watchPosId = null;
         var shopMarkers = [];
@@ -902,6 +895,7 @@
         var selectedAccountToEditKey = null;
         var cachedAdminShops = {};
         var cachedOnlinePros = {};
+        var cachedClientProvidersById = {};
         var cachedAllOrders = [];
         var currentWalletBalance = 0;
         var revenueChartInstance = null;
@@ -919,12 +913,52 @@
         var selectedProblemType = 'Pneu Furado';
         var selectedPaymentMethod = 'pix';
 
-        var calculatedClientTotal = 17.50;
-        var calculatedMechGain = 15.00;
-        var calculatedPlatformFee = 2.50;
         var SUPPORT_PHONE = "5519998034841";
         var currentPixCopyPaste = "";
         var completedOrderForReview = null;
+
+        var dbSubscriptions = {};
+        function subscribeRtdb(key, path, callback) {
+            unsubscribeRtdb(key);
+            var ref = rtdb.ref(path);
+            ref.on('value', callback);
+            dbSubscriptions[key] = { ref: ref, cb: callback };
+        }
+        function unsubscribeRtdb(key) {
+            if (dbSubscriptions[key]) {
+                dbSubscriptions[key].ref.off('value', dbSubscriptions[key].cb);
+                delete dbSubscriptions[key];
+            }
+        }
+
+        function compressImageFile(file, maxWidth, maxHeight, quality) {
+            return new Promise((resolve, reject) => {
+                if (!file) return reject(new Error("Arquivo ausente"));
+                var reader = new FileReader();
+                reader.onload = function(evt) {
+                    var img = new Image();
+                    img.onload = function() {
+                        var width = img.width;
+                        var height = img.height;
+                        if (width > maxWidth || height > maxHeight) {
+                            var ratio = Math.min(maxWidth / width, maxHeight / height);
+                            width = Math.round(width * ratio);
+                            height = Math.round(height * ratio);
+                        }
+                        var canvas = document.createElement('canvas');
+                        canvas.width = width;
+                        canvas.height = height;
+                        var ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        resolve(canvas.toDataURL('image/jpeg', quality || 0.72));
+                    };
+                    img.onerror = reject;
+                    img.src = evt.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
 
         function formatBRL(num) {
             var val = parseFloat(num || 0);
@@ -1024,20 +1058,28 @@
 
         function copyPixCodeToClipboard() {
             if (!currentPixCopyPaste) return;
-            navigator.clipboard.writeText(currentPixCopyPaste).then(() => {
-                alert("📋 Código Pix Copia e Cola copiado! Cole no app de qualquer banco.");
-            }).catch(() => {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(currentPixCopyPaste).then(() => {
+                    alert("📋 Código Pix Copia e Cola copiado! Cole no app de qualquer banco.");
+                }).catch(() => {
+                    prompt("Copie o código Pix abaixo:", currentPixCopyPaste);
+                });
+            } else {
                 prompt("Copie o código Pix abaixo:", currentPixCopyPaste);
-            });
+            }
         }
 
         function copyTextValue(textVal, labelText) {
             if (!textVal) return;
-            navigator.clipboard.writeText(textVal).then(() => {
-                alert(`📋 ${labelText || 'Chave Pix'} copiada: ${textVal}`);
-            }).catch(() => {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(textVal).then(() => {
+                    alert(`📋 ${labelText || 'Chave Pix'} copiada: ${textVal}`);
+                }).catch(() => {
+                    prompt("Copie abaixo:", textVal);
+                });
+            } else {
                 prompt("Copie abaixo:", textVal);
-            });
+            }
         }
 
         function openSupportWhatsApp() {
@@ -1080,21 +1122,23 @@
         function handleWinchPrecheckFile(event, kind) {
             var file = event.target.files[0];
             if (!file) return;
-            var reader = new FileReader();
-            reader.onload = function(e) {
+            var maxW = kind === 'vehicle' ? 900 : 1000;
+            var maxH = kind === 'vehicle' ? 900 : 1000;
+            compressImageFile(file, maxW, maxH, 0.72).then((compressedDataUrl) => {
                 if (kind === 'vehicle') {
-                    winchPrecheckVehiclePhoto = e.target.result;
+                    winchPrecheckVehiclePhoto = compressedDataUrl;
                     var vPrev = document.getElementById('winch-vehicle-photo-preview');
-                    vPrev.src = e.target.result;
+                    vPrev.src = compressedDataUrl;
                     vPrev.style.display = 'block';
                 } else {
-                    winchPrecheckDocPhoto = e.target.result;
+                    winchPrecheckDocPhoto = compressedDataUrl;
                     var dPrev = document.getElementById('winch-doc-photo-preview');
-                    dPrev.src = e.target.result;
+                    dPrev.src = compressedDataUrl;
                     dPrev.style.display = 'block';
                 }
-            };
-            reader.readAsDataURL(file);
+            }).catch(() => {
+                alert("⚠️ Não foi possível processar a imagem. Tente novamente.");
+            });
         }
 
         function confirmWinchPreCheckAndLogin() {
@@ -1179,7 +1223,7 @@
         function loadWithdrawHistory() {
             var box = document.getElementById('withdraw-history-box');
             if (!box || !currentMechanic || !currentMechanic.id) return;
-            rtdb.ref('resgate_withdraw_requests/' + currentMechanic.id).limitToLast(4).on('value', (snap) => {
+            subscribeRtdb('withdraw_history_' + currentMechanic.id, 'resgate_withdraw_requests/' + currentMechanic.id, (snap) => {
                 if (!snap.exists()) {
                     box.innerHTML = '';
                     return;
@@ -1188,7 +1232,9 @@
                 snap.forEach((child) => {
                     items.push(child.val());
                 });
-                items.reverse();
+                items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                items = items.slice(0, 4);
+
                 var html = '<div style="font-size:11px; font-weight:bold; color:#1e3a8a; margin-top:6px;">Últimos pedidos de resgate:</div>';
                 items.forEach((it) => {
                     var badgeColor = it.status === 'pago' ? '#dcfce7' : (it.status === 'recusado' ? '#fee2e2' : '#dbeafe');
@@ -1291,7 +1337,7 @@
             var history = JSON.parse(localStorage.getItem('resgate_saved_clients_history') || '[]');
             var existingIdx = history.findIndex(u => 
                 (u.name && u.name.toLowerCase() === userObj.name.toLowerCase()) || 
-                (u.phone && u.phone.replace(/\D/g,'') === userObj.phone.replace(/\D/g,''))
+                (u.phone && u.phone.replace(/\D/g,'') === (userObj.phone || '').replace(/\D/g,''))
             );
             if (existingIdx >= 0) {
                 history[existingIdx] = userObj;
@@ -1315,17 +1361,27 @@
             );
 
             if (found) {
+                var safeJson = encodeURIComponent(JSON.stringify(found));
                 matchBox.innerHTML = `
-                    <div class="saved-account-pill" onclick='restoreSavedClientAccount(${JSON.stringify(found).replace(/'/g, "&apos;")})'>
+                    <div class="saved-account-pill" onclick="restoreSavedClientAccountEncoded('${safeJson}')">
                         <div style="display:flex; align-items:center; gap:8px;">
                             <img src="${found.selfie || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb'}" style="width:28px; height:28px; border-radius:50%; object-fit:cover;">
-                            <div><b>Conta salva encontrada:</b> ${found.name} (${found.phone})</div>
+                            <div><b>Conta salva encontrada:</b> ${found.name} (${found.phone || ''})</div>
                         </div>
                         <span style="font-weight:bold; text-decoration:underline;">Entrar</span>
                     </div>
                 `;
             } else {
                 matchBox.innerHTML = '';
+            }
+        }
+
+        function restoreSavedClientAccountEncoded(encodedStr) {
+            try {
+                var foundUser = JSON.parse(decodeURIComponent(encodedStr));
+                restoreSavedClientAccount(foundUser);
+            } catch (e) {
+                console.error(e);
             }
         }
 
@@ -1365,11 +1421,7 @@
             element.classList.add('active');
             
             var otherBox = document.getElementById('other-problem-container');
-            if (type === 'Outros') {
-                otherBox.style.display = 'block';
-            } else {
-                otherBox.style.display = 'none';
-            }
+            otherBox.style.display = (type === 'Outros') ? 'block' : 'none';
         }
 
         function setPaymentMethod(method, element) {
@@ -1378,43 +1430,37 @@
             element.classList.add('active');
 
             var trocoBox = document.getElementById('cash-troco-box');
-            if (method === 'cash') {
-                trocoBox.style.display = 'block';
-            } else {
-                trocoBox.style.display = 'none';
-            }
+            trocoBox.style.display = (method === 'cash') ? 'block' : 'none';
         }
 
         function handleClientSelfieUpload(event) {
             var file = event.target.files[0];
-            if(file) {
-                var reader = new FileReader();
-                reader.onload = function(e) {
-                    if(!currentUser) currentUser = {};
-                    currentUser.selfie = e.target.result;
-                    var prev = document.getElementById('client-selfie-preview');
-                    prev.src = e.target.result;
-                    prev.style.display = 'block';
-                    alert("📸 Foto do cliente carregada com sucesso!");
-                };
-                reader.readAsDataURL(file);
-            }
+            if(!file) return;
+            compressImageFile(file, 600, 600, 0.72).then((compressedUrl) => {
+                if(!currentUser) currentUser = {};
+                currentUser.selfie = compressedUrl;
+                var prev = document.getElementById('client-selfie-preview');
+                prev.src = compressedUrl;
+                prev.style.display = 'block';
+                alert("📸 Foto do cliente carregada com sucesso!");
+            }).catch(() => {
+                alert("⚠️ Erro ao carregar foto.");
+            });
         }
 
         function handleMechPhotoUpload(event) {
             var file = event.target.files[0];
-            if(file) {
-                var reader = new FileReader();
-                reader.onload = function(e) {
-                    if(!currentMechanic) currentMechanic = {};
-                    currentMechanic.shopPhoto = e.target.result;
-                    var prev = document.getElementById('mech-photo-preview');
-                    prev.src = e.target.result;
-                    prev.style.display = 'block';
-                    alert("📸 Foto bonita e iluminada da oficina, moto ou guincho carregada com sucesso!");
-                };
-                reader.readAsDataURL(file);
-            }
+            if(!file) return;
+            compressImageFile(file, 900, 900, 0.74).then((compressedUrl) => {
+                if(!currentMechanic) currentMechanic = {};
+                currentMechanic.shopPhoto = compressedUrl;
+                var prev = document.getElementById('mech-photo-preview');
+                prev.src = compressedUrl;
+                prev.style.display = 'block';
+                alert("📸 Foto bonita e iluminada da oficina, moto ou guincho carregada com sucesso!");
+            }).catch(() => {
+                alert("⚠️ Erro ao carregar foto.");
+            });
         }
 
         function quickDirectLogin(targetRole) {
@@ -1423,10 +1469,10 @@
                     clientLat = pos.coords.latitude;
                     clientLng = pos.coords.longitude;
                     proceedDirectLogin(targetRole, pos.coords.latitude, pos.coords.longitude);
-                }, function(err) {
+                }, function() {
                     alert("⚠️ Ative a geolocalização para cálculo preciso de distância.");
                     proceedDirectLogin(targetRole, -23.4800, -46.3500);
-                }, { enableHighAccuracy: true });
+                }, { enableHighAccuracy: true, timeout: 10000 });
             } else {
                 proceedDirectLogin(targetRole, -23.4800, -46.3500);
             }
@@ -1597,7 +1643,6 @@
                 warningBox.style.display = 'block';
                 toggleBtn.disabled = true;
                 toggleBtn.style.opacity = '0.5';
-                toggleBtn.title = 'Envie e confirme uma foto bonita e iluminada da oficina, moto ou guincho para desbloquear';
             } else {
                 warningBox.style.display = 'none';
                 toggleBtn.disabled = false;
@@ -1611,6 +1656,7 @@
         function verifyAdminLogin() {
             var pass = document.getElementById('admin-login-pass').value.trim();
             if (pass === "7847") {
+                document.getElementById('admin-login-pass').value = '';
                 closeAdminLoginModal();
                 document.getElementById('screen-welcome').classList.remove('active');
                 document.getElementById('role-admin-dashboard').classList.add('active');
@@ -1624,7 +1670,7 @@
         }
 
         function loadAdminData() {
-            rtdb.ref('resgate_orders').on('value', (snap) => {
+            subscribeRtdb('admin_orders', 'resgate_orders', (snap) => {
                 var totalRev = 0;
                 var ordersArr = [];
                 snap.forEach((child) => {
@@ -1640,7 +1686,7 @@
                 }
             });
 
-            rtdb.ref('resgate_withdraw_requests').on('value', (snap) => {
+            subscribeRtdb('admin_withdraws', 'resgate_withdraw_requests', (snap) => {
                 var reqBox = document.getElementById('admin-withdraw-requests-list');
                 if (!reqBox) return;
                 if (!snap.exists()) {
@@ -1684,7 +1730,7 @@
                 reqBox.innerHTML = html;
             });
 
-            rtdb.ref('resgate_shops').on('value', (snap) => {
+            subscribeRtdb('admin_shops', 'resgate_shops', (snap) => {
                 var listEl = document.getElementById('admin-registered-shops-list');
                 cachedAdminShops = {};
                 if (!snap.exists()) {
@@ -1717,69 +1763,70 @@
                 listEl.innerHTML = html;
             });
 
-            rtdb.ref('resgate_mechanics').on('value', (mechSnap) => {
-                rtdb.ref('resgate_users_registry').on('value', (userSnap) => {
-                    var accountsList = [];
-                    
-                    if(mechSnap.exists()) {
-                        mechSnap.forEach((child) => {
-                            var m = child.val();
-                            accountsList.push({
-                                firebaseKey: 'resgate_mechanics/' + child.key,
-                                id: m.id,
-                                name: m.name,
-                                type: m.type || "Mecânico / Prestador",
-                                phone: m.nightPhone || m.phone || "Não informado",
-                                photo: m.shopPhoto || m.winchVehiclePhoto || "https://images.unsplash.com/photo-1581092335397-9583fe92d232",
-                                specialty: m.specialty,
-                                address: m.address
-                            });
-                        });
-                    }
+            var latestMechsSnap = null;
+            var latestUsersSnap = null;
 
-                    if(userSnap.exists()) {
-                        userSnap.forEach((child) => {
-                            var u = child.val();
-                            accountsList.push({
-                                firebaseKey: 'resgate_users_registry/' + child.key,
-                                id: child.key,
-                                name: u.name,
-                                type: "Cliente / Motorista",
-                                phone: u.phone || "Não informado",
-                                photo: u.selfie || "https://images.unsplash.com/photo-1534528741775-53994a69daeb"
-                            });
-                        });
-                    }
-
-                    document.getElementById('admin-logins-count').innerText = accountsList.length;
-                    window.cachedAccountsList = accountsList;
-                });
-            });
-
-            rtdb.ref('resgate_mechanics').on('value', (snap) => {
+            function recomputeAdminAccounts() {
+                var accountsList = [];
                 var onlineCount = 0;
                 var onlineHtml = '';
                 cachedOnlinePros = {};
-                
-                snap.forEach((child) => {
-                    var m = child.val();
-                    if(m.online) {
-                        onlineCount++;
+
+                if (latestMechsSnap && latestMechsSnap.exists()) {
+                    latestMechsSnap.forEach((child) => {
+                        var m = child.val();
                         var proId = m.id || child.key;
                         m.id = proId;
-                        cachedOnlinePros[proId] = m;
-                        onlineHtml += `<div onclick="openConnectedProModal('${proId}')" style="background:rgba(232, 245, 233, 0.94); border:1px solid #c8e6c9; padding:8px; border-radius:12px; margin-bottom:5px; font-size:12px; display:flex; align-items:center; justify-content:space-between; gap:10px; color:#111; cursor:pointer;">
-                            <div style="display:flex; align-items:center; gap:10px;">
-                                <img src="${m.shopPhoto || m.winchVehiclePhoto || 'https://images.unsplash.com/photo-1581092335397-9583fe92d232'}" style="width:36px; height:36px; object-fit:cover; border-radius:50%;">
-                                <div><b>🟢 ${m.name}</b><br><span style="font-size:10px; color:#333;">${m.specialty || m.type} | R$ ${m.pricePerKm || '3.00'}/km</span></div>
-                            </div>
-                            <span style="font-size:11px; color:#1e3a8a; font-weight:bold;">Ver dados <i class="fa-solid fa-chevron-right"></i></span>
-                        </div>`;
-                    }
-                });
+                        accountsList.push({
+                            firebaseKey: 'resgate_mechanics/' + child.key,
+                            id: proId,
+                            name: m.name,
+                            type: m.type || "Mecânico / Prestador",
+                            phone: m.nightPhone || m.phone || "Não informado",
+                            photo: m.shopPhoto || m.winchVehiclePhoto || "https://images.unsplash.com/photo-1581092335397-9583fe92d232"
+                        });
 
+                        if (m.online) {
+                            onlineCount++;
+                            cachedOnlinePros[proId] = m;
+                            onlineHtml += `<div onclick="openConnectedProModal('${proId}')" style="background:rgba(232, 245, 233, 0.94); border:1px solid #c8e6c9; padding:8px; border-radius:12px; margin-bottom:5px; font-size:12px; display:flex; align-items:center; justify-content:space-between; gap:10px; color:#111; cursor:pointer;">
+                                <div style="display:flex; align-items:center; gap:10px;">
+                                    <img src="${m.shopPhoto || m.winchVehiclePhoto || 'https://images.unsplash.com/photo-1581092335397-9583fe92d232'}" style="width:36px; height:36px; object-fit:cover; border-radius:50%;">
+                                    <div><b>🟢 ${m.name}</b><br><span style="font-size:10px; color:#333;">${m.specialty || m.type} | R$ ${m.pricePerKm || '3.00'}/km</span></div>
+                                </div>
+                                <span style="font-size:11px; color:#1e3a8a; font-weight:bold;">Ver dados <i class="fa-solid fa-chevron-right"></i></span>
+                            </div>`;
+                        }
+                    });
+                }
+
+                if (latestUsersSnap && latestUsersSnap.exists()) {
+                    latestUsersSnap.forEach((child) => {
+                        var u = child.val();
+                        accountsList.push({
+                            firebaseKey: 'resgate_users_registry/' + child.key,
+                            id: child.key,
+                            name: u.name,
+                            type: "Cliente / Motorista",
+                            phone: u.phone || "Não informado",
+                            photo: u.selfie || "https://images.unsplash.com/photo-1534528741775-53994a69daeb"
+                        });
+                    });
+                }
+
+                document.getElementById('admin-logins-count').innerText = accountsList.length;
                 document.getElementById('admin-online-count').innerText = onlineCount;
                 document.getElementById('admin-online-mechanics-list').innerHTML = onlineHtml || '<p style="font-size:12px; color:#333;">Nenhum profissional online no momento.</p>';
+                window.cachedAccountsList = accountsList;
+            }
+
+            subscribeRtdb('admin_mechs', 'resgate_mechanics', (snap) => {
+                latestMechsSnap = snap;
+                recomputeAdminAccounts();
+            });
+            subscribeRtdb('admin_users', 'resgate_users_registry', (snap) => {
+                latestUsersSnap = snap;
+                recomputeAdminAccounts();
             });
         }
 
@@ -1904,14 +1951,8 @@
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: true }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true
-                        }
-                    }
+                    plugins: { legend: { display: true } },
+                    scales: { y: { beginAtZero: true } }
                 }
             });
         }
@@ -2010,7 +2051,7 @@
                     document.getElementById('adm-shop-lat').value = pos.coords.latitude.toFixed(6);
                     document.getElementById('adm-shop-lng').value = pos.coords.longitude.toFixed(6);
                     alert("📍 Coordenadas GPS capturadas!");
-                }, function(err) {
+                }, function() {
                     alert("⚠️ Erro ao obter GPS.");
                 }, { enableHighAccuracy: true });
             }
@@ -2054,20 +2095,30 @@
                 container.innerHTML = '<p style="text-align:center; color:#333;">Nenhuma conta conectada.</p>';
             } else {
                 accounts.forEach((acc, index) => {
+                    var encodedAcc = encodeURIComponent(JSON.stringify(acc));
                     html += `<div style="padding:8px; border-bottom:1px solid #eee; display:flex; align-items:center; justify-content:space-between; gap:10px;">
-                        <div style="display:flex; align-items:center; gap:8px; cursor:pointer; flex:1;" onclick="showAccountDetails('${acc.firebaseKey}', '${acc.name}', '${acc.type}', '${acc.phone}', '${acc.photo}')">
+                        <div style="display:flex; align-items:center; gap:8px; cursor:pointer; flex:1;" onclick="showAccountDetailsEncoded('${encodedAcc}')">
                             <img src="${acc.photo}" style="width:34px; height:34px; object-fit:cover; border-radius:50%; border:1px solid #ccc;">
                             <div>
                                 <b>${index + 1}. ${acc.name}</b> <span style="font-size:10px; background:#e0f2fe; color:#0369a1; padding:2px 6px; border-radius:12px;">${acc.type}</span><br>
                                 <span style="font-size:11px; color:#555;">📞 ${acc.phone}</span>
                             </div>
                         </div>
-                        <button type="button" style="background:#0288d1; border:none; color:#fff; padding:6px 10px; border-radius:50px; font-size:11px; cursor:pointer;" onclick="showAccountDetails('${acc.firebaseKey}', '${acc.name}', '${acc.type}', '${acc.phone}', '${acc.photo}')"><i class="fa-solid fa-pen"></i></button>
+                        <button type="button" style="background:#0288d1; border:none; color:#fff; padding:6px 10px; border-radius:50px; font-size:11px; cursor:pointer;" onclick="showAccountDetailsEncoded('${encodedAcc}')"><i class="fa-solid fa-pen"></i></button>
                     </div>`;
                 });
                 container.innerHTML = html;
             }
             document.getElementById('modal-logged-users').classList.add('active');
+        }
+
+        function showAccountDetailsEncoded(encodedStr) {
+            try {
+                var acc = JSON.parse(decodeURIComponent(encodedStr));
+                showAccountDetails(acc.firebaseKey, acc.name, acc.type, acc.phone, acc.photo);
+            } catch (e) {
+                console.error(e);
+            }
         }
 
         function showAccountDetails(firebaseKey, name, type, phone, photo) {
@@ -2149,7 +2200,7 @@
 
         function loadMechanicWallet() {
             if(!currentMechanic) return;
-            rtdb.ref('resgate_wallets/' + currentMechanic.id).on('value', (snap) => {
+            subscribeRtdb('mech_wallet_' + currentMechanic.id, 'resgate_wallets/' + currentMechanic.id, (snap) => {
                 var bal = parseFloat(snap.val() || 0);
                 currentWalletBalance = bal;
                 var el = document.getElementById('mech-wallet-balance');
@@ -2159,25 +2210,34 @@
         }
 
         function initClientMap() {
-            if (navigator.geolocation && !mapClient) {
+            if (!mapClient) {
+                mapClient = L.map('map-client').setView([clientLat, clientLng], 13);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(mapClient);
+                L.marker([clientLat, clientLng]).addTo(mapClient).bindPopup("Sua Localização GPS").openPopup();
+            } else {
+                setTimeout(() => mapClient.invalidateSize(), 150);
+            }
+            if (navigator.geolocation) {
                 navigator.geolocation.getCurrentPosition(function(pos) {
                     clientLat = pos.coords.latitude;
                     clientLng = pos.coords.longitude;
-                    mapClient = L.map('map-client').setView([clientLat, clientLng], 13);
-                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(mapClient);
-                    L.marker([clientLat, clientLng]).addTo(mapClient).bindPopup("Sua Localização GPS").openPopup();
+                    mapClient.setView([clientLat, clientLng], 13);
                     loadClientShopsOnMap();
-                });
-            } else if(mapClient) {
-                loadClientShopsOnMap();
+                }, function() {}, { enableHighAccuracy: true, timeout: 10000 });
             }
         }
 
         function initMechanicMap() {
-            if (currentMechanic && !mapMechanic) {
-                mapMechanic = L.map('map-mechanic').setView([currentMechanic.lat, currentMechanic.lng], 14);
+            if (!currentMechanic) return;
+            var lat = currentMechanic.lat || clientLat;
+            var lng = currentMechanic.lng || clientLng;
+            if (!mapMechanic) {
+                mapMechanic = L.map('map-mechanic').setView([lat, lng], 14);
                 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(mapMechanic);
-                L.marker([currentMechanic.lat, currentMechanic.lng]).addTo(mapMechanic).bindPopup("Sua Localização (Oficina)").openPopup();
+                L.marker([lat, lng]).addTo(mapMechanic).bindPopup("Sua Localização (Oficina)").openPopup();
+            } else {
+                mapMechanic.setView([lat, lng], 14);
+                setTimeout(() => mapMechanic.invalidateSize(), 150);
             }
         }
 
@@ -2186,6 +2246,7 @@
                 navigator.geolocation.getCurrentPosition(function(pos) {
                     clientLat = pos.coords.latitude;
                     clientLng = pos.coords.longitude;
+                    if (mapClient) mapClient.setView([clientLat, clientLng], 13);
                     loadClientShopsOnMap();
                     alert("🔄 GPS e lista de oficinas próximas atualizados!");
                 }, function() {
@@ -2198,87 +2259,107 @@
 
         function loadClientShopsOnMap() {
             var listContainer = document.getElementById('client-shops-list');
-            rtdb.ref('resgate_shops').on('value', (snap) => {
+            var latestShopsSnap = null;
+            var latestMechsSnap = null;
+
+            function renderCombinedProviders() {
                 shopMarkers.forEach(m => { if(mapClient) mapClient.removeLayer(m); });
                 shopMarkers = [];
+                cachedClientProvidersById = {};
 
                 var combinedProviders = [];
 
-                if(snap.exists()) {
-                    snap.forEach((child) => {
+                if (latestShopsSnap && latestShopsSnap.exists()) {
+                    latestShopsSnap.forEach((child) => {
                         var s = child.val();
-                        var dist = calculateDistanceKm(clientLat, clientLng, s.lat, s.lng);
-                        s._distanceKm = dist;
+                        var pId = s.id || child.key;
+                        s.id = pId;
+                        s._distanceKm = calculateDistanceKm(clientLat, clientLng, s.lat, s.lng);
                         s._isOnlineMech = false;
+                        cachedClientProvidersById[pId] = s;
                         combinedProviders.push(s);
                     });
                 }
 
-                rtdb.ref('resgate_mechanics').once('value', (mechSnap) => {
-                    if(mechSnap.exists()) {
-                        mechSnap.forEach((child) => {
-                            var m = child.val();
-                            if(m.online && m.lat && m.lng && m.isVerified) {
-                                var distM = calculateDistanceKm(clientLat, clientLng, m.lat, m.lng);
-                                m._distanceKm = distM;
-                                m._isOnlineMech = true;
-                                combinedProviders.push(m);
-                            }
-                        });
-                    }
-
-                    combinedProviders.sort((a, b) => a._distanceKm - b._distanceKm);
-
-                    if (combinedProviders.length > 0) {
-                        var closest = combinedProviders[0];
-                        nearestProviderData = {
-                            name: closest.name || "Oficina Próxima",
-                            distanceKm: closest._distanceKm,
-                            pricePerKm: parseFloat(closest.pricePerKm || 3.50)
-                        };
-                        document.getElementById('nearest-provider-banner').innerHTML = `
-                            <span><i class="fa-solid fa-location-crosshairs"></i> <b>Mais próximo:</b> ${nearestProviderData.name}</span>
-                            <span id="nearest-km-badge" style="background:rgba(255,255,255,0.25); padding:3px 10px; border-radius:50px; font-weight:bold;">${nearestProviderData.distanceKm} km</span>
-                        `;
-                    } else {
-                        nearestProviderData = { name: "Central Resgate 24h", distanceKm: 5.0, pricePerKm: 3.50 };
-                        document.getElementById('nearest-provider-banner').innerHTML = `
-                            <span><i class="fa-solid fa-location-crosshairs"></i> <b>Raio de busca:</b> Central 24h</span>
-                            <span id="nearest-km-badge" style="background:rgba(255,255,255,0.25); padding:3px 10px; border-radius:50px; font-weight:bold;">5.0 km</span>
-                        `;
-                    }
-
-                    var html = '';
-                    combinedProviders.forEach((p, idx) => {
-                        var isMech = p._isOnlineMech;
-                        var pinColor = isMech ? '#16a34a' : '#ff9800';
-                        var customIcon = L.divIcon({
-                            className: 'custom-pin',
-                            html: `<div style="background-color: ${pinColor}; width: 18px; height: 18px; border-radius: 50%; border: 2px solid white; box-shadow: 0 0 5px rgba(0,0,0,0.5);"></div>`,
-                            iconSize: [18, 18],
-                            iconAnchor: [9, 9]
-                        });
-
-                        if(mapClient && p.lat && p.lng) {
-                            var marker = L.marker([p.lat, p.lng], { icon: customIcon }).addTo(mapClient);
-                            marker.bindPopup(`<b>${p.name}</b> (${p._distanceKm} km)<br>${p.specialty || p.type}`);
-                            shopMarkers.push(marker);
+                if (latestMechsSnap && latestMechsSnap.exists()) {
+                    latestMechsSnap.forEach((child) => {
+                        var m = child.val();
+                        if (m.online && m.lat && m.lng && m.isVerified) {
+                            var mId = m.id || child.key;
+                            m.id = mId;
+                            m._distanceKm = calculateDistanceKm(clientLat, clientLng, m.lat, m.lng);
+                            m._isOnlineMech = true;
+                            cachedClientProvidersById[mId] = m;
+                            combinedProviders.push(m);
                         }
+                    });
+                }
 
-                        var badgeTag = idx === 0 ? `<span style="background:#16a34a; color:#fff; font-size:9px; padding:2px 6px; border-radius:20px; margin-left:4px;">MAIS PRÓXIMO</span>` : '';
+                combinedProviders.sort((a, b) => a._distanceKm - b._distanceKm);
 
-                        html += `<div onclick="openShopDetails(${JSON.stringify(p).replace(/"/g, '&quot;')})" style="background:rgba(255,255,255,0.82); border-left:4px solid ${pinColor}; padding:9px; border-radius:14px; margin-bottom:6px; font-size:12px; cursor:pointer; color:#111;">
-                            <div style="display:flex; justify-content:space-between; align-items:center;">
-                                <b><i class="fa-solid ${isMech ? 'fa-wrench' : 'fa-store'}" style="color:${pinColor};"></i> ${p.name} ${badgeTag}</b>
-                                <span style="font-size:11px; color:${pinColor}; font-weight:bold;">${p._distanceKm} km <i class="fa-solid fa-chevron-right"></i></span>
-                            </div>
-                            <div style="margin-top:4px; color:#333;">📍 ${p.address || 'Região'} | 📞 ${p.nightPhone || p.phone}</div>
-                        </div>`;
+                if (combinedProviders.length > 0) {
+                    var closest = combinedProviders[0];
+                    nearestProviderData = {
+                        name: closest.name || "Oficina Próxima",
+                        distanceKm: closest._distanceKm,
+                        pricePerKm: parseFloat(closest.pricePerKm || 3.50)
+                    };
+                    document.getElementById('nearest-provider-banner').innerHTML = `
+                        <span><i class="fa-solid fa-location-crosshairs"></i> <b>Mais próximo:</b> ${nearestProviderData.name}</span>
+                        <span id="nearest-km-badge" style="background:rgba(255,255,255,0.25); padding:3px 10px; border-radius:50px; font-weight:bold;">${nearestProviderData.distanceKm} km</span>
+                    `;
+                } else {
+                    nearestProviderData = { name: "Central Resgate 24h", distanceKm: 5.0, pricePerKm: 3.50 };
+                    document.getElementById('nearest-provider-banner').innerHTML = `
+                        <span><i class="fa-solid fa-location-crosshairs"></i> <b>Raio de busca:</b> Central 24h</span>
+                        <span id="nearest-km-badge" style="background:rgba(255,255,255,0.25); padding:3px 10px; border-radius:50px; font-weight:bold;">5.0 km</span>
+                    `;
+                }
+
+                var html = '';
+                combinedProviders.forEach((p, idx) => {
+                    var isMech = p._isOnlineMech;
+                    var pinColor = isMech ? '#16a34a' : '#ff9800';
+                    var customIcon = L.divIcon({
+                        className: 'custom-pin',
+                        html: `<div style="background-color: ${pinColor}; width: 18px; height: 18px; border-radius: 50%; border: 2px solid white; box-shadow: 0 0 5px rgba(0,0,0,0.5);"></div>`,
+                        iconSize: [18, 18],
+                        iconAnchor: [9, 9]
                     });
 
-                    listContainer.innerHTML = html || '<p style="font-size:12px; color:#111;">Nenhuma oficina próxima encontrada.</p>';
+                    if(mapClient && p.lat && p.lng) {
+                        var marker = L.marker([p.lat, p.lng], { icon: customIcon }).addTo(mapClient);
+                        marker.bindPopup(`<b>${p.name}</b> (${p._distanceKm} km)<br>${p.specialty || p.type}`);
+                        shopMarkers.push(marker);
+                    }
+
+                    var badgeTag = idx === 0 ? `<span style="background:#16a34a; color:#fff; font-size:9px; padding:2px 6px; border-radius:20px; margin-left:4px;">MAIS PRÓXIMO</span>` : '';
+
+                    html += `<div onclick="openShopDetailsById('${p.id}')" style="background:rgba(255,255,255,0.82); border-left:4px solid ${pinColor}; padding:9px; border-radius:14px; margin-bottom:6px; font-size:12px; cursor:pointer; color:#111;">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <b><i class="fa-solid ${isMech ? 'fa-wrench' : 'fa-store'}" style="color:${pinColor};"></i> ${p.name} ${badgeTag}</b>
+                            <span style="font-size:11px; color:${pinColor}; font-weight:bold;">${p._distanceKm} km <i class="fa-solid fa-chevron-right"></i></span>
+                        </div>
+                        <div style="margin-top:4px; color:#333;">📍 ${p.address || 'Região'} | 📞 ${p.nightPhone || p.phone}</div>
+                    </div>`;
                 });
+
+                listContainer.innerHTML = html || '<p style="font-size:12px; color:#111;">Nenhuma oficina próxima encontrada.</p>';
+            }
+
+            subscribeRtdb('client_shops_map', 'resgate_shops', (snap) => {
+                latestShopsSnap = snap;
+                renderCombinedProviders();
             });
+            subscribeRtdb('client_mechs_map', 'resgate_mechanics', (snap) => {
+                latestMechsSnap = snap;
+                renderCombinedProviders();
+            });
+        }
+
+        function openShopDetailsById(providerId) {
+            var shop = cachedClientProvidersById[providerId];
+            if (shop) openShopDetails(shop);
         }
 
         function openShopDetails(shop) {
@@ -2351,13 +2432,17 @@
             var autoMechGain = autoKm * 3.00;
             var autoFee = autoKm * 0.50;
 
-            navigator.geolocation.getCurrentPosition(function(pos) {
-                clientLat = pos.coords.latitude;
-                clientLng = pos.coords.longitude;
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(function(pos) {
+                    clientLat = pos.coords.latitude;
+                    clientLng = pos.coords.longitude;
+                    createAndPushOrder(orderId, pin, finalProblemDesc, trocoInfo, cashGiven, autoKm, autoTotal, autoMechGain, autoFee, clientLat, clientLng);
+                }, function() {
+                    createAndPushOrder(orderId, pin, finalProblemDesc, trocoInfo, cashGiven, autoKm, autoTotal, autoMechGain, autoFee, clientLat, clientLng);
+                });
+            } else {
                 createAndPushOrder(orderId, pin, finalProblemDesc, trocoInfo, cashGiven, autoKm, autoTotal, autoMechGain, autoFee, clientLat, clientLng);
-            }, function() {
-                createAndPushOrder(orderId, pin, finalProblemDesc, trocoInfo, cashGiven, autoKm, autoTotal, autoMechGain, autoFee, clientLat, clientLng);
-            });
+            }
         }
 
         function createAndPushOrder(orderId, pin, finalProblemDesc, trocoInfo, cashGiven, autoKm, autoTotal, autoMechGain, autoFee, lat, lng) {
@@ -2426,41 +2511,40 @@
         }
 
         function trackMechanicOnClientMap(orderId) {
-            rtdb.ref('resgate_orders/' + orderId).on('value', (snap) => {
+            subscribeRtdb('track_order_' + orderId, 'resgate_orders/' + orderId, (snap) => {
                 var o = snap.val();
-                if(o) {
-                    if(o.status === 'accepted') {
-                        document.getElementById('searching-radar').style.display = 'none';
-                        document.getElementById('client-active-code-card').style.display = 'block';
-                        document.getElementById('display-accepted-mech').innerText = o.mechanicName || "Oficina Parceira";
-                        document.getElementById('display-accepted-km').innerText = (o.distanceKm || "3.5") + " km";
-                        document.getElementById('display-accepted-total').innerText = formatBRL(o.clientTotal || 0);
+                if(!o) return;
+                if(o.status === 'accepted') {
+                    document.getElementById('searching-radar').style.display = 'none';
+                    document.getElementById('client-active-code-card').style.display = 'block';
+                    document.getElementById('display-accepted-mech').innerText = o.mechanicName || "Oficina Parceira";
+                    document.getElementById('display-accepted-km').innerText = (o.distanceKm || "3.5") + " km";
+                    document.getElementById('display-accepted-total').innerText = formatBRL(o.clientTotal || 0);
 
-                        var onlineChangeVal = parseFloat(o.onlineChangeSent || 0);
-                        if (onlineChangeVal > 0) {
-                            document.getElementById('client-online-change-alert').style.display = 'block';
-                            document.getElementById('client-online-change-amount').innerText = formatBRL(onlineChangeVal);
-                        } else {
-                            document.getElementById('client-online-change-alert').style.display = 'none';
-                        }
-                        
-                        if(o.mechanicLat && o.mechanicLng && mapClient) {
-                            var mechPos = [o.mechanicLat, o.mechanicLng];
-                            if(!mechLiveMarker) {
-                                mechLiveMarker = L.marker(mechPos).addTo(mapClient).bindPopup("<b>Mecânico a caminho!</b>").openPopup();
-                            } else {
-                                mechLiveMarker.setLatLng(mechPos);
-                            }
-                            mapClient.panTo(mechPos);
-                        }
-                    } else if(o.status === 'completed') {
-                        completedOrderForReview = o;
-                        document.getElementById('rate-mech-name-label').innerText = o.mechanicName || "Oficina Parceira";
-                        document.getElementById('modal-client-rate-mech').classList.add('active');
-                        resetClientToNewOrder(true);
-                    } else if(o.status === 'cancelled') {
-                        resetClientToNewOrder();
+                    var onlineChangeVal = parseFloat(o.onlineChangeSent || 0);
+                    if (onlineChangeVal > 0) {
+                        document.getElementById('client-online-change-alert').style.display = 'block';
+                        document.getElementById('client-online-change-amount').innerText = formatBRL(onlineChangeVal);
+                    } else {
+                        document.getElementById('client-online-change-alert').style.display = 'none';
                     }
+                    
+                    if(o.mechanicLat && o.mechanicLng && mapClient) {
+                        var mechPos = [o.mechanicLat, o.mechanicLng];
+                        if(!mechLiveMarker) {
+                            mechLiveMarker = L.marker(mechPos).addTo(mapClient).bindPopup("<b>Mecânico a caminho!</b>").openPopup();
+                        } else {
+                            mechLiveMarker.setLatLng(mechPos);
+                        }
+                        mapClient.panTo(mechPos);
+                    }
+                } else if(o.status === 'completed') {
+                    completedOrderForReview = o;
+                    document.getElementById('rate-mech-name-label').innerText = o.mechanicName || "Oficina Parceira";
+                    document.getElementById('modal-client-rate-mech').classList.add('active');
+                    resetClientToNewOrder(true);
+                } else if(o.status === 'cancelled') {
+                    resetClientToNewOrder();
                 }
             });
         }
@@ -2510,8 +2594,8 @@
 
         function resetClientToNewOrder(silent) {
             if(activeOrderId) {
-                rtdb.ref('resgate_orders/' + activeOrderId).off();
-                rtdb.ref('resgate_chats/' + activeOrderId).off();
+                unsubscribeRtdb('track_order_' + activeOrderId);
+                unsubscribeRtdb('chat_' + activeOrderId);
             }
             activeOrderId = null;
             document.getElementById('client-active-code-card').style.display = 'none';
@@ -2538,7 +2622,7 @@
         }
 
         function listenChatMessages(orderId, containerId) {
-            rtdb.ref('resgate_chats/' + orderId).on('value', (snap) => {
+            subscribeRtdb('chat_' + orderId, 'resgate_chats/' + orderId, (snap) => {
                 var container = document.getElementById(containerId);
                 if(!container) return;
                 var html = '';
@@ -2592,7 +2676,7 @@
         }
 
         function listenLiveOrders() {
-            rtdb.ref('resgate_orders').on('value', (snap) => {
+            subscribeRtdb('live_orders', 'resgate_orders', (snap) => {
                 var container = document.getElementById('orders-container');
                 var allOrders = [];
                 if(snap.exists()) {
@@ -2615,7 +2699,7 @@
                     var realDist = currentMechanic ? calculateDistanceKm(currentMechanic.lat, currentMechanic.lng, d.lat, d.lng) : (d.distanceKm || 3.5);
                     var payLabel = d.paymentMode === 'cash' ? 'DINHEIRO' : 'PIX';
 
-                    if(d.status === 'accepted' && d.mechanicId === currentMechanic.id) {
+                    if(d.status === 'accepted' && currentMechanic && d.mechanicId === currentMechanic.id) {
                         activeOrderId = d.id;
                         html += `
                             <div class="order-card" style="background:rgba(232, 245, 233, 0.92);">
@@ -2627,7 +2711,7 @@
                                         ${d.paymentMode === 'cash' ? `<br><span style="font-size:11px; color:#c2410c;"><b>Troco:</b> ${d.trocoDetails || 'Verificar'}</span>` : ''}
                                     </div>
                                 </div>
-                                <button class="btn-primary" style="background: rgba(234, 88, 12, 0.88); margin-top:8px;" onclick="openClosingModal('${d.id}', '${d.clientTotal}', '${d.paymentMode}', '${d.trocoDetails || ''}', '${d.cashGiven || 0}', '${d.suggestedChange || 0}')">Receber Pagamento e Finalizar</button>
+                                <button class="btn-primary" style="background: rgba(234, 88, 12, 0.88); margin-top:8px;" onclick="openClosingModal('${d.id}', '${d.clientTotal}', '${d.paymentMode}', '${(d.trocoDetails || '').replace(/'/g, '')}', '${d.cashGiven || 0}', '${d.suggestedChange || 0}')">Receber Pagamento e Finalizar</button>
                                 <div class="chat-box-container" style="height:120px; margin-top:8px;">
                                     <div class="chat-messages" id="mech-chat-messages"></div>
                                     <div class="chat-input-row">
@@ -2745,6 +2829,7 @@
 
             rtdb.ref('resgate_orders/' + closingOrderId).once('value', (snap) => {
                 var order = snap.val();
+                if(!order) return;
                 if(pinInput !== order.clientPin) {
                     alert("❌ PIN incorreto! Peça o código de 4 dígitos na tela do cliente.");
                     return;
@@ -2773,6 +2858,7 @@
                             netCredited: netAdjustment.toFixed(2),
                             completedAt: Date.now()
                         }).then(() => {
+                            document.getElementById('input-closing-pin').value = '';
                             closeClosingModal();
                             activeOrderId = null;
                             var msg = "✅ Serviço Concluído com Sucesso!";
