@@ -1,21 +1,25 @@
 {
   "name": "Resgate 24 Horas - Socorro Rápido",
   "short_name": "Resgate 24h",
+  "description": "Plataforma de socorro mecânico, borracharia e guincho 24 horas com localização GPS em tempo real.",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#111827",
   "theme_color": "#ff9800",
   "orientation": "portrait",
   "icons": [
     {
-      "src": "./ícon-192.png",
+      "src": "./ícone-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "./ícon-512.png",
+      "src": "./ícone-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     }
   ]
 }
