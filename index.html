@@ -159,6 +159,9 @@
         .legend-pill { background: rgba(255,255,255,0.86); border: 1px solid rgba(0,0,0,0.12); padding: 4px 9px; border-radius: 50px; display: inline-flex; align-items: center; gap: 5px; }
         .legend-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; border: 1px solid #fff; box-shadow: 0 0 2px rgba(0,0,0,0.4); }
         .quick-add-spot-btn { background: rgba(2, 136, 209, 0.88); color: #fff; border: 1px solid rgba(255,255,255,0.75); padding: 6px 12px; border-radius: 50px; font-size: 11px; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+        .mech-filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+        .mech-filter-btn { background: rgba(255,255,255,0.85); color: #1e3a8a; border: 1px solid #2563eb; padding: 6px 12px; border-radius: 50px; font-size: 11px; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+        .mech-filter-btn.active { background: #ea580c; border-color: #ea580c; color: #fff; }
 
         @keyframes sosRedPulse {
             0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.85); }
@@ -213,6 +216,21 @@
                             <p>Envie foto do guincho e documento antes de entrar.</p>
                         </div>
                     </button>
+                </div>
+            </div>
+
+            <!-- MODAL DETALHES DO CHAMADO VERMELHO NO MAPA DO MECANICO -->
+            <div id="modal-mech-order-pin" class="modal-overlay">
+                <div class="modal-content">
+                    <div class="modal-title" style="color:#dc2626;"><i class="fa-solid fa-circle-dot"></i> Detalhes do Chamado (Bolinha Vermelha)</div>
+                    <div style="text-align:center; margin-bottom:10px;">
+                        <img id="mech-pin-order-photo" src="" alt="Foto Cliente/Veiculo" style="width:100%; height:150px; object-fit:cover; border-radius:14px; border:2px solid #dc2626;">
+                    </div>
+                    <div class="mech-profile-box" id="mech-pin-order-details" style="line-height:1.6;"></div>
+                    <div style="display:flex; gap:8px; margin-top:12px;">
+                        <button type="button" class="btn-primary" style="background: rgba(100, 116, 139, 0.85); margin-top:0; flex:1;" onclick="closeMechOrderPinModal()">Fechar</button>
+                        <button type="button" id="mech-pin-accept-btn" class="btn-primary" style="background: rgba(22, 163, 74, 0.92); margin-top:0; flex:1;"><i class="fa-solid fa-check"></i> Aceitar Chamado</button>
+                    </div>
                 </div>
             </div>
 
@@ -777,8 +795,17 @@
                             </button>
                         </h2>
 
+                        <div class="mech-filter-row">
+                            <button type="button" id="btn-mech-filter-all" class="mech-filter-btn active" onclick="setMechanicSpotFilter('all')">
+                                <i class="fa-solid fa-layer-group"></i> Todos os Pontos
+                            </button>
+                            <button type="button" id="btn-mech-filter-tire" class="mech-filter-btn" onclick="setMechanicSpotFilter('tire')">
+                                <i class="fa-solid fa-circle-dot"></i> So Borracheiros Proximos
+                            </button>
+                        </div>
+
                         <div class="segment-legend">
-                            <span class="legend-pill"><span class="legend-dot" style="background:#dc2626;"></span> Chamado Cliente</span>
+                            <span class="legend-pill"><span class="legend-dot" style="background:#dc2626;"></span> Chamado (Toque na bolinha)</span>
                             <span class="legend-pill"><span class="legend-dot" style="background:#f97316;"></span> Borracharia</span>
                             <span class="legend-pill"><span class="legend-dot" style="background:#2563eb;"></span> Mecanica Moto</span>
                             <span class="legend-pill"><span class="legend-dot" style="background:#7c3aed;"></span> Pecas Moto</span>
@@ -788,7 +815,8 @@
                         <div class="map-box" style="margin-top: 8px; margin-bottom: 5px;">
                             <div id="map-mechanic" style="width: 100%; height: 100%; border-radius: 14px;"></div>
                         </div>
-                        <p style="font-size: 11px; color: #333;" id="mech-map-status-text">Fique Online para receber solicitacoes proximas via GPS. Chamados aparecem com bolinha vermelha no mapa.</p>
+                        <p style="font-size: 11px; color: #333;" id="mech-map-status-text">Fique Online para receber solicitacoes proximas via GPS. Toque na bolinha vermelha para ver foto, problema e dados do cliente.</p>
+                        <div id="mech-nearby-tire-list" style="margin-top: 8px; max-height: 165px; overflow-y: auto;"></div>
                     </div>
 
                     <div class="card card-mech">
@@ -1012,9 +1040,15 @@
         var cachedOnlinePros = {};
         var cachedClientProvidersById = {};
         var cachedAllOrders = [];
+        var cachedOrdersById = {};
+        var notifiedOrderIds = {};
         var currentWalletBalance = 0;
         var revenueChartInstance = null;
         var revenueChartMode = 'months';
+        var mechSpotFilterMode = 'all';
+        var wakeLockSentinel = null;
+        var heartbeatIntervalId = null;
+        var audioCtx = null;
 
         var winchPrecheckVehiclePhoto = "";
         var winchPrecheckDocPhoto = "";
@@ -1047,13 +1081,216 @@
             }
         }
 
+        function requestSystemNotificationPermission() {
+            if ("Notification" in window && Notification.permission === "default") {
+                Notification.requestPermission().catch(() => {});
+            }
+        }
+
+        function playLoudAlertSound() {
+            try {
+                var AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return;
+                if (!audioCtx) audioCtx = new AudioContextClass();
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+                var now = audioCtx.currentTime;
+                for (var i = 0; i < 4; i++) {
+                    var startT = now + i * 0.28;
+                    var osc = audioCtx.createOscillator();
+                    var gain = audioCtx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(i % 2 === 0 ? 980 : 1240, startT);
+                    gain.gain.setValueAtTime(0.001, startT);
+                    gain.gain.exponentialRampToValueAtTime(0.95, startT + 0.03);
+                    gain.gain.exponentialRampToValueAtTime(0.001, startT + 0.23);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(startT);
+                    osc.stop(startT + 0.24);
+                }
+
+                if (navigator.vibrate) {
+                    navigator.vibrate([500, 200, 500, 200, 700]);
+                }
+            } catch (e) {
+                console.log("Som alerta:", e);
+            }
+        }
+
+        function triggerMechanicBackgroundAlert(order) {
+            if (!order || !order.id) return;
+            if (notifiedOrderIds[order.id]) return;
+            notifiedOrderIds[order.id] = true;
+
+            playLoudAlertSound();
+
+            if ("Notification" in window && Notification.permission === "granted") {
+                try {
+                    var n = new Notification("🚨 NOVO CHAMADO - RESGATE 24H", {
+                        body: `${order.problem || 'Socorro'} (${order.vehicle || 'Veiculo'}) • Cliente: ${order.clientName || 'Cliente'} • Ref: ${order.reference || 'GPS'}`,
+                        icon: "./icon-192.png",
+                        tag: order.id,
+                        renotify: true,
+                        requireInteraction: true
+                    });
+                    n.onclick = function() {
+                        window.focus();
+                        if (document.getElementById('role-mechanic')) {
+                            document.getElementById('screen-welcome').classList.remove('active');
+                            document.getElementById('role-mechanic').classList.add('active');
+                            openMechOrderPinModal(order.id);
+                        }
+                    };
+                } catch (e) {
+                    console.log("Notificacao:", e);
+                }
+            }
+        }
+
+        async function enableKeepAppActive() {
+            try {
+                if ("wakeLock" in navigator && !wakeLockSentinel) {
+                    wakeLockSentinel = await navigator.wakeLock.request("screen");
+                    wakeLockSentinel.addEventListener("release", () => {
+                        wakeLockSentinel = null;
+                    });
+                }
+            } catch (e) {
+                console.log("WakeLock:", e);
+            }
+
+            if (heartbeatIntervalId) clearInterval(heartbeatIntervalId);
+            heartbeatIntervalId = setInterval(() => {
+                if (isOnline && currentMechanic && currentMechanic.id) {
+                    rtdb.ref('resgate_mechanics/' + currentMechanic.id).update({
+                        online: true,
+                        lastHeartbeat: Date.now()
+                    }).catch(() => {});
+                }
+            }, 20000);
+        }
+
+        function disableKeepAppActive() {
+            if (heartbeatIntervalId) {
+                clearInterval(heartbeatIntervalId);
+                heartbeatIntervalId = null;
+            }
+            if (wakeLockSentinel) {
+                wakeLockSentinel.release().catch(() => {});
+                wakeLockSentinel = null;
+            }
+        }
+
+        document.addEventListener("visibilitychange", function() {
+            if (document.visibilityState === "visible" && isOnline && currentRole === "mechanic") {
+                enableKeepAppActive();
+                if (mapMechanic) setTimeout(() => mapMechanic.invalidateSize(), 150);
+            }
+        });
+
+        function isTireShopRecord(item) {
+            var txt = ((item.type || '') + ' ' + (item.segment || '') + ' ' + (item.specialty || '') + ' ' + (item.name || '')).toLowerCase();
+            return txt.includes('borrach');
+        }
+
+        function setMechanicSpotFilter(mode) {
+            mechSpotFilterMode = mode;
+            document.getElementById('btn-mech-filter-all').classList.toggle('active', mode === 'all');
+            document.getElementById('btn-mech-filter-tire').classList.toggle('active', mode === 'tire');
+            syncMechanicMapMarkers();
+            renderMechanicNearbyTireList();
+        }
+
+        function renderMechanicNearbyTireList() {
+            var box = document.getElementById('mech-nearby-tire-list');
+            if (!box) return;
+            var baseLat = (currentMechanic && currentMechanic.lat) ? currentMechanic.lat : clientLat;
+            var baseLng = (currentMechanic && currentMechanic.lng) ? currentMechanic.lng : clientLng;
+
+            var tireSpots = [];
+            Object.keys(cachedAdminShops).forEach((shopId) => {
+                var s = cachedAdminShops[shopId];
+                if (s && isTireShopRecord(s)) {
+                    var copy = Object.assign({}, s);
+                    copy.id = shopId;
+                    copy._distanceKm = calculateDistanceKm(baseLat, baseLng, s.lat, s.lng);
+                    tireSpots.push(copy);
+                }
+            });
+
+            tireSpots.sort((a, b) => a._distanceKm - b._distanceKm);
+
+            if (mechSpotFilterMode !== 'tire') {
+                box.innerHTML = '';
+                return;
+            }
+
+            if (tireSpots.length === 0) {
+                box.innerHTML = '<div style="background:rgba(255,255,255,0.88); color:#111; padding:8px; border-radius:12px; font-size:11px;">Nenhum borracheiro proximo cadastrado ainda. Use <b>+ Add Borracheiro 24h / Ponto</b>.</div>';
+                return;
+            }
+
+            var html = '<div style="font-size:11px; font-weight:bold; color:#c2410c; margin-bottom:4px;">Borracheiros Proximos (' + tireSpots.length + '):</div>';
+            tireSpots.forEach((t) => {
+                html += `<div onclick="focusMechanicOnShop('${t.id}')" style="background:rgba(255,247,237,0.94); border-left:4px solid #f97316; padding:8px; border-radius:12px; margin-bottom:6px; font-size:11px; color:#111; cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
+                    <div>
+                        <b>🟠 ${t.name}</b> • <span style="color:#c2410c; font-weight:bold;">${t.availability || t.hours || '24h'}</span><br>
+                        <span>📍 ${t.address || 'Proximo'} | 📞 ${t.phone || '--'}</span>
+                    </div>
+                    <span style="font-weight:bold; color:#ea580c;">${t._distanceKm} km</span>
+                </div>`;
+            });
+            box.innerHTML = html;
+        }
+
+        function focusMechanicOnShop(shopId) {
+            var s = cachedAdminShops[shopId];
+            if (!s || !mapMechanic || !s.lat || !s.lng) return;
+            mapMechanic.setView([parseFloat(s.lat), parseFloat(s.lng)], 15);
+        }
+
+        function openMechOrderPinModal(orderId) {
+            var o = cachedOrdersById[orderId];
+            if (!o) return;
+            var baseLat = (currentMechanic && currentMechanic.lat) ? currentMechanic.lat : clientLat;
+            var baseLng = (currentMechanic && currentMechanic.lng) ? currentMechanic.lng : clientLng;
+            var dist = calculateDistanceKm(baseLat, baseLng, o.lat, o.lng);
+            var payLabel = o.paymentMode === 'cash' ? 'DINHEIRO' : 'PIX';
+
+            document.getElementById('mech-pin-order-photo').src = o.clientSelfie || 'https://images.unsplash.com/photo-1530046339160-ce3e530c7d2f?auto=format&fit=crop&w=800&q=70';
+            document.getElementById('mech-pin-order-details').innerHTML = `
+                <p><b>🔴 Problema:</b> ${o.problem || 'Socorro'}</p>
+                <p><b>🚗 Veiculo:</b> ${o.vehicle || '--'} (${o.locationContext || '--'})</p>
+                <p><b>👤 Cliente:</b> ${o.clientName || 'Cliente'}</p>
+                <p><b>📞 Telefone / WhatsApp:</b> ${o.clientPhone || '--'}</p>
+                <p><b>📍 Distancia:</b> ${dist} km | <b>Ref:</b> ${o.reference || 'Nao informada'}</p>
+                <p><b>💳 Pagamento:</b> ${payLabel} • <b>Valor:</b> ${formatBRL(o.clientTotal || 0)}</p>
+                ${o.paymentMode === 'cash' ? `<p><b>💵 Troco:</b> ${o.trocoDetails || 'Verificar'}</p>` : ''}
+            `;
+
+            var acceptBtn = document.getElementById('mech-pin-accept-btn');
+            acceptBtn.onclick = function() {
+                closeMechOrderPinModal();
+                acceptOrder(o.id, o.lat, o.lng);
+            };
+
+            document.getElementById('modal-mech-order-pin').classList.add('active');
+        }
+
+        function closeMechOrderPinModal() {
+            document.getElementById('modal-mech-order-pin').classList.remove('active');
+        }
+
         function getSegmentColor(segmentOrType) {
             var val = (segmentOrType || '').toLowerCase();
-            if (val.includes('borrach')) return '#f97316'; // Laranja - Borracharia
-            if (val.includes('moto') && (val.includes('pec') || val.includes('peç') || val.includes('auto'))) return '#7c3aed'; // Roxo - Pecas de Moto
-            if (val.includes('pec') || val.includes('peç')) return '#7c3aed'; // Roxo - Pecas
-            if (val.includes('moto') || val.includes('mecanica de moto') || val.includes('mecânica de moto')) return '#2563eb'; // Azul - Mecanica de Moto
-            return '#16a34a'; // Verde - Oficina Mecanica / Guincho / Online
+            if (val.includes('borrach')) return '#f97316';
+            if (val.includes('moto') && (val.includes('pec') || val.includes('peç') || val.includes('auto'))) return '#7c3aed';
+            if (val.includes('pec') || val.includes('peç')) return '#7c3aed';
+            if (val.includes('moto') || val.includes('mecanica de moto') || val.includes('mecânica de moto')) return '#2563eb';
+            return '#16a34a';
         }
 
         function getSegmentLabel(segmentOrType) {
@@ -1710,6 +1947,9 @@
         }
 
         function quickDirectLogin(targetRole) {
+            if (targetRole === 'mechanic' || targetRole === 'winch') {
+                requestSystemNotificationPermission();
+            }
             if (navigator.geolocation) {
                 navigator.geolocation.getCurrentPosition(function(pos) {
                     clientLat = pos.coords.latitude;
@@ -1795,6 +2035,7 @@
                 document.getElementById('role-mechanic').classList.add('active');
                 loadMechanicWallet();
                 loadWithdrawHistory();
+                loadMechanicShopsSubscription();
                 listenLiveOrders();
                 initMechanicMap();
                 checkMechanicVerificationState();
@@ -1803,6 +2044,22 @@
             currentRole = role;
             updateLogoutButton();
             alert("✅ Conectado com sucesso via Google e GPS!");
+        }
+
+        function loadMechanicShopsSubscription() {
+            subscribeRtdb('mech_shops_sync', 'resgate_shops', (snap) => {
+                cachedAdminShops = {};
+                if (snap.exists()) {
+                    snap.forEach((child) => {
+                        var s = child.val();
+                        var sId = s.id || child.key;
+                        s.id = sId;
+                        cachedAdminShops[sId] = s;
+                    });
+                }
+                syncMechanicMapMarkers();
+                renderMechanicNearbyTireList();
+            });
         }
 
         function saveClientProfileData() {
@@ -2513,7 +2770,9 @@
                     var oLng = parseFloat(o.lng);
                     if (!isNaN(oLat) && !isNaN(oLng)) {
                         var redMarker = L.marker([oLat, oLng], { icon: createColoredPinIcon('#dc2626', true) }).addTo(mapMechanic);
-                        redMarker.bindPopup(`<b>🔴 Chamado SOS: ${o.problem || 'Socorro'}</b><br>Cliente: ${o.clientName || 'Cliente'}<br>Ref: ${o.reference || '--'}`);
+                        redMarker.on('click', function() {
+                            openMechOrderPinModal(o.id);
+                        });
                         mechRedOrderMarkers.push(redMarker);
                         activeSosCoords.push([oLat, oLng]);
                     }
@@ -2523,6 +2782,7 @@
             Object.keys(cachedAdminShops).forEach((shopId) => {
                 var s = cachedAdminShops[shopId];
                 if (s && s.lat && s.lng) {
+                    if (mechSpotFilterMode === 'tire' && !isTireShopRecord(s)) return;
                     var sLat = parseFloat(s.lat);
                     var sLng = parseFloat(s.lng);
                     if (!isNaN(sLat) && !isNaN(sLng)) {
@@ -2538,10 +2798,12 @@
             if (activeSosCoords.length > 0) {
                 mapMechanic.setView(activeSosCoords[0], 14);
                 if (statusTextEl) {
-                    statusTextEl.innerHTML = `🔴 <b>${activeSosCoords.length} chamado(s) ativo(s)</b> marcado(s) com bolinha vermelha no mapa!`;
+                    statusTextEl.innerHTML = `🔴 <b>${activeSosCoords.length} chamado(s) ativo(s)</b> — toque na bolinha vermelha para ver foto, problema e dados do cliente!`;
                 }
             } else if (statusTextEl) {
-                statusTextEl.innerText = "Fique Online para receber solicitacoes proximas via GPS. Chamados aparecem com bolinha vermelha no mapa.";
+                statusTextEl.innerText = mechSpotFilterMode === 'tire'
+                    ? "Exibindo apenas borracheiros proximos no mapa e na lista."
+                    : "Fique Online para receber solicitacoes proximas via GPS. Toque na bolinha vermelha para ver foto, problema e dados do cliente.";
             }
         }
 
@@ -2602,6 +2864,7 @@
                 }
 
                 syncMechanicMapMarkers();
+                renderMechanicNearbyTireList();
 
                 combinedProviders.sort((a, b) => a._distanceKm - b._distanceKm);
 
@@ -2778,6 +3041,7 @@
                 clientPin: pin,
                 lat: lat,
                 lng: lng,
+                createdAt: Date.now(),
                 status: 'in_custody'
             };
 
@@ -2955,11 +3219,14 @@
             var text = document.getElementById('status-text');
             
             if(isOnline) {
+                requestSystemNotificationPermission();
+                enableKeepAppActive();
                 btn.className = 'status-btn online'; btn.innerText = 'Online'; text.innerText = 'ONLINE'; text.style.color = '#16a34a';
-                rtdb.ref('resgate_mechanics/' + currentMechanic.id).update({ online: true });
+                rtdb.ref('resgate_mechanics/' + currentMechanic.id).update({ online: true, lastHeartbeat: Date.now() });
                 startTransmittingMechanicLocation();
-                alert("🟢 Voce esta online e visivel no mapa!");
+                alert("🟢 Voce esta online! Notificacoes e alerta sonoro ativados mesmo se sair do app.");
             } else {
+                disableKeepAppActive();
                 btn.className = 'status-btn'; btn.innerText = 'Ficar Online'; text.innerText = 'OFFLINE'; text.style.color = '#64748b';
                 rtdb.ref('resgate_mechanics/' + currentMechanic.id).update({ online: false });
                 if(watchPosId) navigator.geolocation.clearWatch(watchPosId);
@@ -2975,7 +3242,7 @@
                     if(currentMechanic) {
                         currentMechanic.lat = lat;
                         currentMechanic.lng = lng;
-                        rtdb.ref('resgate_mechanics/' + currentMechanic.id).update({ lat: lat, lng: lng });
+                        rtdb.ref('resgate_mechanics/' + currentMechanic.id).update({ lat: lat, lng: lng, lastHeartbeat: Date.now() });
                         if(mechSelfMarker && mapMechanic) mechSelfMarker.setLatLng([lat, lng]);
                         if(activeOrderId) {
                             rtdb.ref('resgate_orders/' + activeOrderId).update({ mechanicLat: lat, mechanicLng: lng });
@@ -2989,14 +3256,25 @@
             subscribeRtdb('live_orders', 'resgate_orders', (snap) => {
                 var container = document.getElementById('orders-container');
                 var allOrders = [];
+                cachedOrdersById = {};
                 if(snap.exists()) {
                     snap.forEach((child) => {
-                        allOrders.push(child.val());
+                        var oVal = child.val();
+                        if (oVal && oVal.id) cachedOrdersById[oVal.id] = oVal;
+                        allOrders.push(oVal);
                     });
                 }
                 cachedAllOrders = allOrders;
                 renderMechanicCompletedOrders();
                 syncMechanicMapMarkers();
+
+                if (isOnline && currentRole === 'mechanic') {
+                    allOrders.forEach((ord) => {
+                        if (ord && ord.status === 'in_custody') {
+                            triggerMechanicBackgroundAlert(ord);
+                        }
+                    });
+                }
 
                 if(!snap.exists()) {
                     if(container) container.innerHTML = '<p style="font-size:12px; text-align:center; color:#111;">Nenhum chamado disponivel.</p>';
