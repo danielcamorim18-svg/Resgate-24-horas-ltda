@@ -154,6 +154,17 @@
         .completed-order-item { background: rgba(240, 253, 244, 0.92); border: 1px solid #bbf7d0; border-left: 4px solid #16a34a; border-radius: 14px; padding: 10px; margin-bottom: 8px; font-size: 12px; color: #111; }
         .chart-tab-btn { flex: 1; padding: 8px 12px; border-radius: 50px; border: 1px solid #2563eb; background: #eff6ff; color: #1e3a8a; font-size: 12px; font-weight: bold; cursor: pointer; }
         .chart-tab-btn.active { background: #1d4ed8; color: #fff; }
+
+        .segment-legend { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; font-size: 10px; font-weight: bold; color: #111; }
+        .legend-pill { background: rgba(255,255,255,0.86); border: 1px solid rgba(0,0,0,0.12); padding: 4px 9px; border-radius: 50px; display: inline-flex; align-items: center; gap: 5px; }
+        .legend-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; border: 1px solid #fff; box-shadow: 0 0 2px rgba(0,0,0,0.4); }
+        .quick-add-spot-btn { background: rgba(2, 136, 209, 0.88); color: #fff; border: 1px solid rgba(255,255,255,0.75); padding: 6px 12px; border-radius: 50px; font-size: 11px; font-weight: bold; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+
+        @keyframes sosRedPulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.85); }
+            70% { transform: scale(1.18); box-shadow: 0 0 0 12px rgba(220, 38, 38, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+        }
     </style>
 </head>
 <body>
@@ -162,10 +173,10 @@
         <header>
             <button class="admin-corner-btn" onclick="openAdminLoginModal()" title="Painel Admin"><i class="fa-solid fa-lock"></i></button>
             <div class="header-brand-row">
-                <img src="./icon-192.png" alt="Ícone Resgate 24 Horas" class="header-brand-icon">
+                <img src="./icon-192.png" alt="Icone Resgate 24 Horas" class="header-brand-icon">
                 <h1><i class="fa-solid fa-truck-fast"></i> Resgate 24 Horas</h1>
             </div>
-            <p>Socorro Mecânico na Rodovia e Cidade</p>
+            <p>Socorro Mecanico na Rodovia e Cidade</p>
             <button id="logout-btn" class="btn-logout-top" onclick="logoutCurrentRole()">
                 <i class="fa-solid fa-right-from-bracket"></i> Sair
             </button>
@@ -183,15 +194,15 @@
                         <i class="fa-brands fa-google"></i>
                         <div>
                             <h3>Entrar como Cliente (Google)</h3>
-                            <p>Acesso rápido com geolocalização e chat.</p>
+                            <p>Acesso rapido com geolocalizacao e chat.</p>
                         </div>
                     </button>
 
                     <button class="role-card-btn btn-google" onclick="quickDirectLogin('mechanic')">
                         <i class="fa-solid fa-wrench"></i>
                         <div>
-                            <h3>Entrar como Mecânico (Google)</h3>
-                            <p>Acesso rápido à oficina e painel de chamados.</p>
+                            <h3>Entrar como Mecanico (Google)</h3>
+                            <p>Acesso rapido a oficina e painel de chamados.</p>
                         </div>
                     </button>
 
@@ -205,15 +216,75 @@
                 </div>
             </div>
 
-            <!-- MODAL PRÉ-ENTRADA DO GUINCHO -->
-            <div id="modal-winch-precheck" class="modal-overlay">
+            <!-- MODAL ADICIONAR BORRACHEIRO 24H / ABERTO / PONTO ADICIONAL (AMBAS AS TELAS) -->
+            <div id="modal-add-nearby-spot" class="modal-overlay">
                 <div class="modal-content">
-                    <div class="modal-title" style="color:#1e3a8a;"><i class="fa-solid fa-truck-ramp-box"></i> Verificação do Guincho</div>
-                    <p style="font-size: 12px; color: #333; text-align: center; margin-bottom: 10px;">
-                        Para entrar na conta como guincheiro e transmitir confiança aos clientes, envie uma <b>foto nítida do guincho</b> e a <b>foto/imagem do documento do guincho</b>.
+                    <div class="modal-title" style="color:#c2410c;"><i class="fa-solid fa-location-dot"></i> Adicionar Borracheiro / Ponto Proximo</div>
+                    <p style="font-size:12px; color:#333; text-align:center; margin-bottom:8px;">
+                        Cadastre um borracheiro 24h, ponto aberto ou mecanica/pecas de moto proximo para aparecer no mapa e na lista.
                     </p>
 
-                    <label>1. Foto Bem Nítida do Guincho:</label>
+                    <label>Segmento / Categoria:</label>
+                    <select id="spot-segment-select">
+                        <option value="Borracharia">Borracharia / Borracheiro (Laranja)</option>
+                        <option value="Mecanica de Moto">Mecanica de Moto (Azul)</option>
+                        <option value="Pecas de Moto">Pecas de Moto (Roxo)</option>
+                        <option value="Oficina Mecanica">Oficina Mecanica / Auto Socorro (Verde)</option>
+                    </select>
+
+                    <label>Disponibilidade / Status:</label>
+                    <select id="spot-availability-select">
+                        <option value="24 Horas (Aberto Agora)">24 Horas (Aberto Agora)</option>
+                        <option value="Aberto Agora">Aberto Agora</option>
+                        <option value="Plantao / Sob Consulta">Plantao / Sob Consulta</option>
+                    </select>
+
+                    <label>Nome do Borracheiro / Estabelecimento:</label>
+                    <input type="text" id="spot-name-input" placeholder="Ex: Borracharia do Ze 24h" required>
+
+                    <label>Endereco ou Ponto de Referencia:</label>
+                    <input type="text" id="spot-address-input" placeholder="Ex: Av. Brasil, 250 - Proximo ao posto">
+
+                    <label>Telefone / WhatsApp:</label>
+                    <input type="tel" id="spot-phone-input" placeholder="Ex: 11999998888">
+
+                    <label>Foto da Fachada / Borracharia / Moto (Opcional):</label>
+                    <button type="button" class="btn-primary" style="margin-top:4px; background:rgba(2, 136, 209, 0.85); padding:8px; font-size:12px;" onclick="document.getElementById('spot-photo-file').click()">
+                        <i class="fa-solid fa-camera"></i> Escolher Foto do Local
+                    </button>
+                    <input type="file" id="spot-photo-file" accept="image/*" style="display:none;" onchange="handleSpotPhotoUpload(event)">
+                    <img id="spot-photo-preview" class="doc-preview-img" alt="Preview do Ponto">
+
+                    <div style="display:flex; gap:8px; margin-top:8px;">
+                        <div style="flex:1;">
+                            <label>Latitude:</label>
+                            <input type="text" id="spot-lat-input" placeholder="-23.4800">
+                        </div>
+                        <div style="flex:1;">
+                            <label>Longitude:</label>
+                            <input type="text" id="spot-lng-input" placeholder="-46.3500">
+                        </div>
+                    </div>
+                    <button type="button" class="btn-primary" style="background:rgba(22, 163, 74, 0.88); margin-top:8px; padding:8px; font-size:12px;" onclick="fillSpotGpsNow()">
+                        <i class="fa-solid fa-location-crosshairs"></i> Usar Meu GPS Atual Agora
+                    </button>
+
+                    <div style="display:flex; gap:8px; margin-top:12px;">
+                        <button type="button" class="btn-primary" style="background:rgba(100, 116, 139, 0.85); margin-top:0; flex:1;" onclick="closeAddNearbySpotModal()">Cancelar</button>
+                        <button type="button" class="btn-primary" style="background:rgba(234, 88, 12, 0.92); margin-top:0; flex:1;" onclick="saveNearbySpot()">Salvar no Mapa</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MODAL PRE-ENTRADA DO GUINCHO -->
+            <div id="modal-winch-precheck" class="modal-overlay">
+                <div class="modal-content">
+                    <div class="modal-title" style="color:#1e3a8a;"><i class="fa-solid fa-truck-ramp-box"></i> Verificacao do Guincho</div>
+                    <p style="font-size: 12px; color: #333; text-align: center; margin-bottom: 10px;">
+                        Para entrar na conta como guincheiro e transmitir confianca aos clientes, envie uma <b>foto nitida do guincho</b> e a <b>foto/imagem do documento do guincho</b>.
+                    </p>
+
+                    <label>1. Foto Bem Nitida do Guincho:</label>
                     <button type="button" class="btn-primary" style="margin-top:4px; background:rgba(2, 136, 209, 0.85); padding:9px; font-size:12px;" onclick="document.getElementById('winch-vehicle-photo-input').click()">
                         <i class="fa-solid fa-camera"></i> Tirar / Escolher Foto do Guincho
                     </button>
@@ -242,7 +313,7 @@
                     <input type="password" id="admin-login-pass" placeholder="Digite o PIN" style="text-align:center; font-size:16px;" maxlength="6">
                     <div style="display: flex; gap: 8px; margin-top: 15px;">
                         <button type="button" class="btn-primary" style="background: rgba(100, 116, 139, 0.8); margin-top:0;" onclick="closeAdminLoginModal()">Voltar</button>
-                        <button type="button" class="btn-primary" style="margin-top:0;" onclick="verifyAdminLogin()">Acessar Gestão</button>
+                        <button type="button" class="btn-primary" style="margin-top:0;" onclick="verifyAdminLogin()">Acessar Gestao</button>
                     </div>
                 </div>
             </div>
@@ -251,20 +322,20 @@
             <div id="role-admin-dashboard" class="screen" style="padding: 15px;">
                 <button class="btn-back" onclick="goToWelcome()"><i class="fa-solid fa-arrow-left"></i> Sair do Painel Admin</button>
                 
-                <div class="wallet-card" onclick="openRevenueChartModal()" style="background: linear-gradient(135deg, rgba(220, 38, 38, 0.88), rgba(153, 27, 27, 0.92)); cursor: pointer;" title="Toque para ver gráficos por mês e semana">
+                <div class="wallet-card" onclick="openRevenueChartModal()" style="background: linear-gradient(135deg, rgba(220, 38, 38, 0.88), rgba(153, 27, 27, 0.92)); cursor: pointer;" title="Toque para ver graficos por mes e semana">
                     <div style="display: flex; justify-content: space-between; align-items: center;">
                         <span style="font-size: 12px; opacity: 0.95;"><i class="fa-solid fa-chart-line"></i> Faturamento Central (Plataforma)</span>
-                        <span style="font-size: 10px; background: rgba(255,255,255,0.22); padding: 3px 9px; border-radius: 20px; font-weight:bold;"><i class="fa-solid fa-chart-column"></i> Ver Gráficos</span>
+                        <span style="font-size: 10px; background: rgba(255,255,255,0.22); padding: 3px 9px; border-radius: 20px; font-weight:bold;"><i class="fa-solid fa-chart-column"></i> Ver Graficos</span>
                     </div>
                     <div class="wallet-balance" id="admin-total-revenue">R$ 0,00</div>
-                    <p style="font-size: 11px; opacity: 0.9;">Toque aqui para abrir o gráfico de faturamento por meses e semanas • CNPJ 70.004.251/0001-20</p>
+                    <p style="font-size: 11px; opacity: 0.9;">Toque aqui para abrir o grafico de faturamento por meses e semanas • CNPJ 70.004.251/0001-20</p>
                 </div>
 
                 <div class="card">
-                    <h2><span><i class="fa-solid fa-money-bill-transfer"></i> Solicitações de Resgate (Pix)</span></h2>
+                    <h2><span><i class="fa-solid fa-money-bill-transfer"></i> Solicitacoes de Resgate (Pix)</span></h2>
                     <p style="font-size: 11px; color: #333; margin-bottom: 8px;">Veja quem pediu o resgate, o valor e copie a chave Pix para transferir facilmente.</p>
                     <div id="admin-withdraw-requests-list" style="max-height: 240px; overflow-y: auto;">
-                        <p style="font-size: 12px; color: #333;">Nenhuma solicitação de resgate pendente.</p>
+                        <p style="font-size: 12px; color: #333;">Nenhuma solicitacao de resgate pendente.</p>
                     </div>
                 </div>
 
@@ -272,7 +343,7 @@
                     <h2><i class="fa-solid fa-users-gear"></i> Monitoramento em Tempo Real</h2>
                     <div style="font-size: 13px; color: #111; line-height: 1.6;">
                         <p onclick="openLoggedUsersModal()" style="cursor: pointer; padding: 4px;" title="Ver lista">
-                            👥 <b>Contas Conectadas e Usuários:</b> <span id="admin-logins-count" style="color:#dc2626; font-weight:bold;">0</span> 
+                            👥 <b>Contas Conectadas e Usuarios:</b> <span id="admin-logins-count" style="color:#dc2626; font-weight:bold;">0</span> 
                             <span style="font-size:11px; color:#0288d1; float:right;">(Gerenciar Logs <i class="fa-solid fa-chevron-right"></i>)</span>
                         </p>
                         <p>🟢 <b>Profissionais Online Agora:</b> <span id="admin-online-count" style="color:#16a34a; font-weight:bold;">0</span></p>
@@ -288,30 +359,38 @@
                 </div>
 
                 <div class="card">
-                    <h2><span><i class="fa-solid fa-warehouse"></i> Oficinas Cadastradas</span></h2>
-                    <p style="font-size: 11px; color: #333; margin-bottom: 8px;">Edite dados, corrija coordenadas ou clique em <b>Cravar GPS</b> quando estiver em frente à oficina.</p>
+                    <h2><span><i class="fa-solid fa-warehouse"></i> Oficinas, Borracharias & Pontos Cadastrados</span></h2>
+                    <p style="font-size: 11px; color: #333; margin-bottom: 8px;">Edite dados, corrija coordenadas ou clique em <b>Cravar GPS</b> quando estiver em frente ao local.</p>
                     <div id="admin-registered-shops-list" style="max-height: 260px; overflow-y: auto;">
                         <p style="font-size: 12px; color: #333;">Carregando oficinas...</p>
                     </div>
                 </div>
 
                 <div class="card">
-                    <h2><i class="fa-solid fa-store"></i> Cadastrar Oficina / Borracharia Manualmente</h2>
+                    <h2><i class="fa-solid fa-store"></i> Cadastrar Oficina / Borracharia / Pecas Manualmente</h2>
                     <form onsubmit="adminRegisterShop(event)">
                         <label>Nome do Estabelecimento:</label>
                         <input type="text" id="adm-shop-name" placeholder="Ex: Borracharia Central" required>
-                        <label>Tipo:</label>
+                        <label>Segmento / Tipo:</label>
                         <select id="adm-shop-type">
-                            <option value="Borracharia">Borracharia</option>
-                            <option value="Oficina Mecânica">Oficina Mecânica</option>
-                            <option value="Auto Socorro / Guincho">Auto Socorro / Guincho</option>
+                            <option value="Borracharia">Borracharia / Borracheiro (Laranja)</option>
+                            <option value="Mecanica de Moto">Mecanica de Moto (Azul)</option>
+                            <option value="Pecas de Moto">Pecas de Moto (Roxo)</option>
+                            <option value="Oficina Mecanica">Oficina Mecanica (Verde)</option>
+                            <option value="Auto Socorro / Guincho">Auto Socorro / Guincho (Verde)</option>
                         </select>
-                        <label>Endereço Completo:</label>
+                        <label>Disponibilidade:</label>
+                        <select id="adm-shop-availability">
+                            <option value="24 Horas (Aberto)">24 Horas (Aberto)</option>
+                            <option value="Aberto Agora">Aberto Agora</option>
+                            <option value="Horario Comercial">Horario Comercial</option>
+                        </select>
+                        <label>Endereco Completo:</label>
                         <input type="text" id="adm-shop-addr" placeholder="Av. Principal, 100 - SP" required>
                         <label>Telefone / WhatsApp:</label>
                         <input type="tel" id="adm-shop-phone" placeholder="11999998888" required>
-                        <label>Horário de Funcionamento:</label>
-                        <input type="text" id="adm-shop-hours" placeholder="Seg a Sáb: 08:00 às 18:00" required>
+                        <label>Horario de Funcionamento:</label>
+                        <input type="text" id="adm-shop-hours" placeholder="24 Horas / Seg a Sab: 08:00 as 18:00" required>
                         <label>Link Foto da Fachada / Moto / Guincho (URL):</label>
                         <input type="text" id="adm-shop-img" placeholder="https://images.unsplash.com/..." required>
                         
@@ -332,7 +411,7 @@
                 </div>
             </div>
 
-            <!-- MODAL GRÁFICO DE FATURAMENTO -->
+            <!-- MODAL GRAFICO DE FATURAMENTO -->
             <div id="modal-revenue-chart" class="modal-overlay">
                 <div class="modal-content">
                     <div class="modal-title" style="color:#b91c1c;"><i class="fa-solid fa-chart-column"></i> Faturamento da Plataforma</div>
@@ -369,21 +448,29 @@
             <!-- MODAL EDITAR OFICINA CADASTRADA -->
             <div id="modal-edit-shop" class="modal-overlay">
                 <div class="modal-content">
-                    <div class="modal-title"><i class="fa-solid fa-pen-to-square"></i> Editar Oficina Cadastrada</div>
+                    <div class="modal-title"><i class="fa-solid fa-pen-to-square"></i> Editar Estabelecimento / Ponto</div>
                     <input type="hidden" id="edit-shop-id">
                     <label>Nome do Estabelecimento:</label>
                     <input type="text" id="edit-shop-name" required>
-                    <label>Tipo:</label>
+                    <label>Segmento / Tipo:</label>
                     <select id="edit-shop-type">
-                        <option value="Borracharia">Borracharia</option>
-                        <option value="Oficina Mecânica">Oficina Mecânica</option>
-                        <option value="Auto Socorro / Guincho">Auto Socorro / Guincho</option>
+                        <option value="Borracharia">Borracharia / Borracheiro (Laranja)</option>
+                        <option value="Mecanica de Moto">Mecanica de Moto (Azul)</option>
+                        <option value="Pecas de Moto">Pecas de Moto (Roxo)</option>
+                        <option value="Oficina Mecanica">Oficina Mecanica (Verde)</option>
+                        <option value="Auto Socorro / Guincho">Auto Socorro / Guincho (Verde)</option>
                     </select>
-                    <label>Endereço Completo:</label>
+                    <label>Disponibilidade:</label>
+                    <select id="edit-shop-availability">
+                        <option value="24 Horas (Aberto)">24 Horas (Aberto)</option>
+                        <option value="Aberto Agora">Aberto Agora</option>
+                        <option value="Horario Comercial">Horario Comercial</option>
+                    </select>
+                    <label>Endereco Completo:</label>
                     <input type="text" id="edit-shop-addr" required>
                     <label>Telefone / WhatsApp:</label>
                     <input type="tel" id="edit-shop-phone" required>
-                    <label>Horário de Funcionamento:</label>
+                    <label>Horario de Funcionamento:</label>
                     <input type="text" id="edit-shop-hours" required>
                     <label>Link Foto da Fachada / Moto / Guincho (URL):</label>
                     <input type="text" id="edit-shop-img" required>
@@ -402,14 +489,14 @@
                     </button>
                     <div style="display:flex; gap:8px; margin-top:12px;">
                         <button type="button" class="btn-primary" style="background: rgba(100, 116, 139, 0.8); margin-top:0; flex:1;" onclick="closeEditShopModal()">Cancelar</button>
-                        <button type="button" class="btn-primary" style="background: rgba(22, 163, 74, 0.88); margin-top:0; flex:1;" onclick="saveEditedShop()">Salvar Alterações</button>
+                        <button type="button" class="btn-primary" style="background: rgba(22, 163, 74, 0.88); margin-top:0; flex:1;" onclick="saveEditedShop()">Salvar Alteracoes</button>
                     </div>
                 </div>
             </div>
 
             <!-- TELA CLIENTE -->
             <div id="role-client" class="screen" style="padding: 15px;">
-                <button class="btn-back" onclick="goToWelcome()"><i class="fa-solid fa-arrow-left"></i> Voltar ao Início</button>
+                <button class="btn-back" onclick="goToWelcome()"><i class="fa-solid fa-arrow-left"></i> Voltar ao Inicio</button>
 
                 <div id="client-main-content">
                     
@@ -427,9 +514,9 @@
                             <label>Seu WhatsApp / Telefone:</label>
                             <input type="tel" id="client-profile-phone" placeholder="Ex: 11999998888" oninput="checkSavedClientProfiles(this.value)">
                             
-                            <label>Sua Foto / Selfie (Arquivos ou Câmera):</label>
+                            <label>Sua Foto / Selfie (Arquivos ou Camera):</label>
                             <div style="display: flex; gap: 8px; align-items: center; margin-top: 4px;">
-                                <button type="button" class="btn-primary" style="margin-top:0; background: rgba(2, 136, 209, 0.72); flex:1;" onclick="document.getElementById('client-selfie-file').click()"><i class="fa-solid fa-folder-open"></i> Escolher dos Arquivos / Câmera</button>
+                                <button type="button" class="btn-primary" style="margin-top:0; background: rgba(2, 136, 209, 0.72); flex:1;" onclick="document.getElementById('client-selfie-file').click()"><i class="fa-solid fa-folder-open"></i> Escolher dos Arquivos / Camera</button>
                                 <input type="file" id="client-selfie-file" accept="image/*" style="display:none;" onchange="handleClientSelfieUpload(event)">
                             </div>
                             <img id="client-selfie-preview" class="preview-img-box" alt="Preview Selfie">
@@ -447,7 +534,7 @@
                             </div>
                         </div>
                         <div class="bot-messages" id="bot-chat-stream">
-                            <div class="bot-msg">Olá! Como posso ajudar em seu socorro mecânico hoje?</div>
+                            <div class="bot-msg">Ola! Como posso ajudar em seu socorro mecanico hoje?</div>
                         </div>
                         <div class="bot-options-row">
                             <button class="bot-chip" onclick="botReply('como')">Como funciona?</button>
@@ -458,27 +545,38 @@
 
                     <div id="searching-radar" class="searching-radar-box">
                         <i class="fa-solid fa-satellite-dish"></i>
-                        <h3 style="color: #dc2626; font-size: 16px; margin-bottom: 5px;">Procurando Mecânicos Próximos...</h3>
+                        <h3 style="color: #dc2626; font-size: 16px; margin-bottom: 5px;">Procurando Mecanicos Proximos...</h3>
                         <p style="font-size: 12px; color: #111; margin-bottom: 10px;">Avisando oficinas e prestadores em tempo real via GPS.</p>
                         <button type="button" class="btn-primary" style="background: rgba(220, 38, 38, 0.78); margin-top: 5px; padding: 10px;" onclick="cancelClientOrder()"><i class="fa-solid fa-ban"></i> Cancelar Chamado</button>
                     </div>
 
                     <div class="card" style="padding: 12px;">
-                        <h2>
-                            <span><i class="fa-solid fa-map-location-dot"></i> Oficinas & Prestadores Próximos</span>
+                        <h2 style="gap:6px; flex-wrap:wrap;">
+                            <span><i class="fa-solid fa-map-location-dot"></i> Borracheiros, Oficinas & Pecas</span>
+                            <button type="button" class="quick-add-spot-btn" onclick="openAddNearbySpotModal()">
+                                <i class="fa-solid fa-plus"></i> Add Borracheiro / Ponto
+                            </button>
                         </h2>
                         <button class="refresh-map-btn" onclick="refreshClientMapAndShops()" title="Atualizar Mapa"><i class="fa-solid fa-rotate-right"></i></button>
+
+                        <div class="segment-legend">
+                            <span class="legend-pill"><span class="legend-dot" style="background:#f97316;"></span> Borracharia</span>
+                            <span class="legend-pill"><span class="legend-dot" style="background:#2563eb;"></span> Mecanica Moto</span>
+                            <span class="legend-pill"><span class="legend-dot" style="background:#7c3aed;"></span> Pecas Moto</span>
+                            <span class="legend-pill"><span class="legend-dot" style="background:#16a34a;"></span> Oficina / Online</span>
+                            <span class="legend-pill"><span class="legend-dot" style="background:#dc2626;"></span> SOS</span>
+                        </div>
                         
                         <div id="nearest-provider-banner" class="nearest-banner">
-                            <span><i class="fa-solid fa-location-crosshairs"></i> <b>Mais próximo:</b> Calculando via GPS...</span>
+                            <span><i class="fa-solid fa-location-crosshairs"></i> <b>Mais proximo:</b> Calculando via GPS...</span>
                             <span id="nearest-km-badge" style="background:rgba(255,255,255,0.25); padding:3px 10px; border-radius:50px; font-weight:bold;">-- km</span>
                         </div>
 
                         <div class="map-box" style="margin-top: 6px; margin-bottom: 8px;">
                             <div id="map-client" style="width: 100%; height: 100%; border-radius: 14px;"></div>
                         </div>
-                        <p style="font-size: 11px; color:#111; margin-bottom:6px;">Lista ordenada por proximidade (toque para detalhes e rota):</p>
-                        <div id="client-shops-list" style="max-height: 160px; overflow-y: auto;"></div>
+                        <p style="font-size: 11px; color:#111; margin-bottom:6px;">Lista ordenada por proximidade com dados de borracheiros, mecanicas e pecas (toque para detalhes e rota):</p>
+                        <div id="client-shops-list" style="max-height: 185px; overflow-y: auto;"></div>
                     </div>
 
                     <div id="client-active-code-card" class="card" style="display: none; background: rgba(227, 242, 253, 0.85); border-color: #90caf9;">
@@ -486,14 +584,14 @@
                         
                         <div style="background: rgba(254, 243, 199, 0.92); border: 1px dashed #f59e0b; padding: 10px; border-radius: 14px; font-size: 12px; margin-top: 5px; margin-bottom: 10px; color: #111;">
                             <b>Prestador:</b> <span id="display-accepted-mech">--</span><br>
-                            <b>Distância Calculada:</b> <span id="display-accepted-km">-- km</span><br>
+                            <b>Distancia Calculada:</b> <span id="display-accepted-km">-- km</span><br>
                             <b>Total a Pagar no Final:</b> <strong id="display-accepted-total" style="font-size:16px; color:#dc2626;">R$ 0,00</strong>
                             <div id="client-online-change-alert" style="display:none; margin-top:6px; padding:6px 10px; background:#dcfce7; border:1px solid #16a34a; border-radius:10px; color:#15803d; font-weight:bold;">
                                 💸 Troco Online Enviado pela Plataforma: <span id="client-online-change-amount">R$ 0,00</span>
                             </div>
                         </div>
 
-                        <p style="font-size: 12px; color: #111;">Passe este código para o mecânico <u>apenas quando o serviço for concluído</u>:</p>
+                        <p style="font-size: 12px; color: #111;">Passe este codigo para o mecanico <u>apenas quando o servico for concluido</u>:</p>
                         <div class="pin-box">
                             <div class="pin-code-text" id="display-client-pin">----</div>
                         </div>
@@ -514,25 +612,25 @@
                     <div class="card" id="client-form-card">
                         <h2><span><i class="fa-solid fa-screwdriver-wrench"></i> Detalhes do Socorro</span></h2>
 
-                        <label>Onde você está localizado?</label>
+                        <label>Onde voce esta localizado?</label>
                         <div class="options-grid-3" id="location-type">
                             <button type="button" class="option-btn active" onclick="setLocationType('Cidade Urbana', this)"><i class="fa-solid fa-city"></i> Cidade</button>
                             <button type="button" class="option-btn" onclick="setLocationType('Estrada / Rodovia', this)"><i class="fa-solid fa-road"></i> Estrada</button>
                             <button type="button" class="option-btn" onclick="setLocationType('Terra', this)"><i class="fa-solid fa-mound"></i> Terra</button>
                         </div>
 
-                        <label>Tipo de Veículo:</label>
+                        <label>Tipo de Veiculo:</label>
                         <div class="options-grid-3" id="vehicle-type">
                             <button type="button" class="option-btn active" onclick="setVehicleType('Moto', this)"><i class="fa-solid fa-motorcycle"></i> Moto</button>
                             <button type="button" class="option-btn" onclick="setVehicleType('Carro', this)"><i class="fa-solid fa-car"></i> Carro</button>
-                            <button type="button" class="option-btn" onclick="setVehicleType('Caminhão', this)"><i class="fa-solid fa-truck"></i> Caminhão</button>
+                            <button type="button" class="option-btn" onclick="setVehicleType('Caminhao', this)"><i class="fa-solid fa-truck"></i> Caminhao</button>
                         </div>
 
-                        <label>O que aconteceu? (Selecione o Serviço):</label>
+                        <label>O que aconteceu? (Selecione o Servico):</label>
                         <div class="options-grid" id="problem-type">
                             <button type="button" class="option-btn active" onclick="setProblemType('Pneu Furado', this)"><i class="fa-solid fa-circle-exclamation"></i> Pneu Furado</button>
                             <button type="button" class="option-btn" onclick="setProblemType('Pane Seca', this)"><i class="fa-solid fa-gas-pump"></i> Pane Seca</button>
-                            <button type="button" class="option-btn" onclick="setProblemType('Pane Elétrica', this)"><i class="fa-solid fa-car-battery"></i> Pane Elétrica</button>
+                            <button type="button" class="option-btn" onclick="setProblemType('Pane Eletrica', this)"><i class="fa-solid fa-car-battery"></i> Pane Eletrica</button>
                             <button type="button" class="option-btn" onclick="setProblemType('Guincho', this)"><i class="fa-solid fa-truck-ramp-box"></i> Guincho</button>
                             <button type="button" class="option-btn" style="grid-column: span 2;" onclick="setProblemType('Outros', this)"><i class="fa-solid fa-screwdriver-wrench"></i> Outros (Especificar)</button>
                         </div>
@@ -542,21 +640,21 @@
                             <input type="text" id="other-problem-input" placeholder="Ex: Correia partida...">
                         </div>
 
-                        <label>Forma de Pagamento (Pós-Serviço):</label>
+                        <label>Forma de Pagamento (Pos-Servico):</label>
                         <div class="options-grid" id="payment-mode-grid">
                             <button type="button" class="option-btn active" onclick="setPaymentMethod('pix', this)"><i class="fa-solid fa-qrcode"></i> Pix</button>
                             <button type="button" class="option-btn" onclick="setPaymentMethod('cash', this)"><i class="fa-solid fa-money-bill-wave"></i> Dinheiro</button>
                         </div>
 
                         <div id="cash-troco-box" style="display: none; margin-top: 8px;">
-                            <label style="color:#c2410c;">Valor em dinheiro que você vai entregar (ex: 50.00):</label>
+                            <label style="color:#c2410c;">Valor em dinheiro que voce vai entregar (ex: 50.00):</label>
                             <input type="number" step="0.01" id="client-cash-given-input" placeholder="Ex: 50.00">
-                            <label style="color:#c2410c;">Observação de troco (opcional):</label>
-                            <input type="text" id="client-troco-input" placeholder="Ex: Se não tiver nota, pode mandar troco online">
+                            <label style="color:#c2410c;">Observacao de troco (opcional):</label>
+                            <input type="text" id="client-troco-input" placeholder="Ex: Se nao tiver nota, pode mandar troco online">
                         </div>
 
-                        <label>Referência / Local:</label>
-                        <input type="text" id="reference" placeholder="Ex: Próximo ao KM 32">
+                        <label>Referencia / Local:</label>
+                        <input type="text" id="reference" placeholder="Ex: Proximo ao KM 32">
 
                         <button type="button" class="btn-sos" onclick="openConfirmationModal()">
                             <i class="fa-solid fa-triangle-exclamation"></i> Solicitar Socorro (Pagar no Final)
@@ -571,15 +669,15 @@
                 </div>
             </div>
 
-            <!-- TELA MECÂNICO / GUINCHO -->
+            <!-- TELA MECANICO / GUINCHO -->
             <div id="role-mechanic" class="screen" style="padding: 15px;">
-                <button class="btn-back" onclick="goToWelcome()"><i class="fa-solid fa-arrow-left"></i> Voltar ao Início</button>
+                <button class="btn-back" onclick="goToWelcome()"><i class="fa-solid fa-arrow-left"></i> Voltar ao Inicio</button>
                 
                 <div id="mech-main-content">
                     
                     <div class="wallet-card wallet-card-mech" onclick="toggleWithdrawPanel()">
                         <div style="display: flex; justify-content: space-between; align-items: center;">
-                            <span style="font-size: 12px; opacity: 0.95;"><i class="fa-solid fa-wallet"></i> Minha Carteira (Saldo Líquido)</span>
+                            <span style="font-size: 12px; opacity: 0.95;"><i class="fa-solid fa-wallet"></i> Minha Carteira (Saldo Liquido)</span>
                             <span class="wallet-action-pill" id="wallet-toggle-badge">
                                 <i class="fa-solid fa-money-bill-transfer"></i> Pedir Saque <i class="fa-solid fa-chevron-down" id="wallet-chevron-icon"></i>
                             </span>
@@ -590,7 +688,7 @@
                         <div id="wallet-withdraw-panel" class="wallet-withdraw-panel" onclick="event.stopPropagation()">
                             <div class="wallet-step-path">
                                 <b>Caminho para pedir o resgate do valor:</b><br>
-                                <b>1.</b> Confira seu saldo positivo disponível na carteira.<br>
+                                <b>1.</b> Confira seu saldo positivo disponivel na carteira.<br>
                                 <b>2.</b> Confira ou informe sua <b>Chave Pix</b> de destino.<br>
                                 <b>3.</b> Digite o valor e toque em <b>Solicitar Resgate via Pix</b>.
                             </div>
@@ -599,7 +697,7 @@
                             <input type="number" step="0.01" min="1" id="withdraw-amount-input" placeholder="Ex: 50.00">
 
                             <label>Chave Pix para Receber o Saque:</label>
-                            <input type="text" id="withdraw-pix-key-input" placeholder="CPF, CNPJ, E-mail, Celular ou Chave Aleatória">
+                            <input type="text" id="withdraw-pix-key-input" placeholder="CPF, CNPJ, E-mail, Celular ou Chave Aleatoria">
 
                             <button type="button" class="btn-primary" style="background: rgba(22, 163, 74, 0.92); margin-top: 10px;" onclick="requestWalletWithdrawal()">
                                 <i class="fa-solid fa-paper-plane"></i> Solicitar Resgate via Pix
@@ -619,39 +717,39 @@
 
                     <div class="card card-mech" id="mech-profile-card">
                         <h2>
-                            <span><i class="fa-solid fa-store"></i> Dados & Foto da Oficina / Veículo</span>
+                            <span><i class="fa-solid fa-store"></i> Dados & Foto da Oficina / Veiculo</span>
                             <button type="button" id="toggle-profile-view-btn" onclick="toggleMechProfileEdit()" style="background: rgba(2, 136, 209, 0.78); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.7); color:#fff; padding:5px 12px; border-radius:50px; font-size:11px; cursor:pointer; display:none;"><i class="fa-solid fa-pen"></i> Editar Dados</button>
                         </h2>
 
                         <div id="mech-photo-trust-alert" class="photo-trust-alert">
-                            📸 <b>Atenção Profissionais (Mecânicos, Motos e Guinchos):</b> É obrigatório enviar uma foto <b>bonita e bem iluminada</b> da sua <b>oficina, moto ou guincho</b> para que o cliente reconheça quem está indo atender e sinta <b>segurança total</b> no socorro. Após confirmar os dados e a foto, este aviso sai da tela.
+                            📸 <b>Atencao Profissionais (Mecanicos, Motos e Guinchos):</b> E obrigatorio enviar uma foto <b>bonita e bem iluminada</b> da sua <b>oficina, moto ou guincho</b> para que o cliente reconheca quem esta indo atender e sinta <b>seguranca total</b> no socorro. Apos confirmar os dados e a foto, este aviso sai da tela.
                         </div>
                         
                         <div id="mech-profile-form-body">
-                            <label>Nome do Responsável / Oficina (Google Auth):</label>
-                            <input type="text" id="edit-mech-name" placeholder="Ex: Oficina Mecânica 24h">
+                            <label>Nome do Responsavel / Oficina (Google Auth):</label>
+                            <input type="text" id="edit-mech-name" placeholder="Ex: Oficina Mecanica 24h">
 
                             <label>Foto Bonita e Bem Iluminada da Oficina, Moto ou Guincho:</label>
-                            <p style="font-size: 11px; color: #1e3a8a; margin-bottom: 4px;">Mostre claramente a fachada da oficina, a moto de socorro ou o veículo guincho.</p>
+                            <p style="font-size: 11px; color: #1e3a8a; margin-bottom: 4px;">Mostre claramente a fachada da oficina, a moto de socorro ou o veiculo guincho.</p>
                             <div style="display: flex; gap: 8px; align-items: center; margin-top: 4px;">
                                 <button type="button" class="btn-primary" style="margin-top:0; background: rgba(2, 136, 209, 0.78); flex:1;" onclick="document.getElementById('mech-photo-file').click()"><i class="fa-solid fa-camera"></i> Tirar / Escolher Foto Iluminada</button>
                                 <input type="file" id="mech-photo-file" accept="image/*" capture="environment" style="display:none;" onchange="handleMechPhotoUpload(event)">
                             </div>
                             <img id="mech-photo-preview" class="preview-img-box" alt="Preview da Oficina, Moto ou Guincho">
 
-                            <label>Endereço Fixo da Oficina:</label>
+                            <label>Endereco Fixo da Oficina:</label>
                             <input type="text" id="edit-mech-address" placeholder="Ex: Av. Brasil, 500 - Itaquaquecetuba">
 
-                            <label>Horário de Funcionamento (Abre / Fecha):</label>
-                            <input type="text" id="edit-mech-hours" placeholder="Ex: 08:00 às 18:00">
+                            <label>Horario de Funcionamento (Abre / Fecha):</label>
+                            <input type="text" id="edit-mech-hours" placeholder="Ex: 08:00 as 18:00">
 
-                            <label>Contato para Chamadas à Noite (WhatsApp):</label>
+                            <label>Contato para Chamadas a Noite (WhatsApp):</label>
                             <input type="tel" id="edit-mech-nightphone" placeholder="Ex: 11999998888">
 
-                            <label>Especialidade / Serviços:</label>
-                            <input type="text" id="edit-mech-specialty" placeholder="Ex: Injeção, Borracharia, Guincho">
+                            <label>Especialidade / Servicos:</label>
+                            <input type="text" id="edit-mech-specialty" placeholder="Ex: Injecao, Borracharia, Guincho">
 
-                            <label>Preço Base por KM (R$):</label>
+                            <label>Preco Base por KM (R$):</label>
                             <input type="text" id="edit-mech-price" placeholder="3.00">
 
                             <label>Chave Pix para Recebimento / Saques:</label>
@@ -659,12 +757,12 @@
 
                             <div style="margin-top: 10px; display: flex; align-items: center; gap: 8px;">
                                 <input type="checkbox" id="edit-mech-negotiable" style="width: 18px; height: 18px;">
-                                <label for="edit-mech-negotiable" style="margin: 0; font-size: 13px; color: #111; cursor: pointer;">Aceitar valores negociáveis com o cliente</label>
+                                <label for="edit-mech-negotiable" style="margin: 0; font-size: 13px; color: #111; cursor: pointer;">Aceitar valores negociaveis com o cliente</label>
                             </div>
 
                             <div style="margin-top: 10px; display: flex; align-items: center; gap: 8px;">
                                 <input type="checkbox" id="confirm-photo-quality-check" style="width: 18px; height: 18px;">
-                                <label for="confirm-photo-quality-check" style="margin: 0; font-size: 12px; color: #1e3a8a; cursor: pointer;">Confirmo que a foto está bonita, iluminada e nítida para o cliente</label>
+                                <label for="confirm-photo-quality-check" style="margin: 0; font-size: 12px; color: #1e3a8a; cursor: pointer;">Confirmo que a foto esta bonita, iluminada e nitida para o cliente</label>
                             </div>
 
                             <button type="button" class="btn-primary" style="margin-top: 12px; background: rgba(37, 99, 235, 0.82);" onclick="updateMechanicProfileSettings()">Salvar Todos os Dados e Confirmar Foto</button>
@@ -672,41 +770,55 @@
                     </div>
 
                     <div class="card card-mech" style="padding: 12px;">
-                        <h2><span><i class="fa-solid fa-map"></i> Radar de Navegação do Chamado</span></h2>
+                        <h2 style="gap:6px; flex-wrap:wrap;">
+                            <span><i class="fa-solid fa-map"></i> Radar de Navegacao do Chamado</span>
+                            <button type="button" class="quick-add-spot-btn" onclick="openAddNearbySpotModal()">
+                                <i class="fa-solid fa-plus"></i> Add Borracheiro 24h / Ponto
+                            </button>
+                        </h2>
+
+                        <div class="segment-legend">
+                            <span class="legend-pill"><span class="legend-dot" style="background:#dc2626;"></span> Chamado Cliente</span>
+                            <span class="legend-pill"><span class="legend-dot" style="background:#f97316;"></span> Borracharia</span>
+                            <span class="legend-pill"><span class="legend-dot" style="background:#2563eb;"></span> Mecanica Moto</span>
+                            <span class="legend-pill"><span class="legend-dot" style="background:#7c3aed;"></span> Pecas Moto</span>
+                            <span class="legend-pill"><span class="legend-dot" style="background:#16a34a;"></span> Oficina</span>
+                        </div>
+
                         <div class="map-box" style="margin-top: 8px; margin-bottom: 5px;">
                             <div id="map-mechanic" style="width: 100%; height: 100%; border-radius: 14px;"></div>
                         </div>
-                        <p style="font-size: 11px; color: #333;" id="mech-map-status-text">Fique Online para receber solicitações próximas via GPS.</p>
+                        <p style="font-size: 11px; color: #333;" id="mech-map-status-text">Fique Online para receber solicitacoes proximas via GPS. Chamados aparecem com bolinha vermelha no mapa.</p>
                     </div>
 
                     <div class="card card-mech">
-                        <h2><span><i class="fa-solid fa-list-check"></i> Lista de Chamados Disponíveis</span></h2>
+                        <h2><span><i class="fa-solid fa-list-check"></i> Lista de Chamados Disponiveis</span></h2>
                         <div id="mech-verification-warning" style="background: rgba(254, 243, 199, 0.92); border:1px solid #f59e0b; padding:10px; border-radius:14px; font-size:12px; color:#b45309; margin-bottom:8px; display:none;">
-                            ⚠️ <b>Confirmação Pendente:</b> Para aceitar chamados e ficar online, preencha seus dados e confirme uma foto <b>bonita e iluminada</b> da oficina, moto ou guincho para passar segurança ao cliente.
+                            ⚠️ <b>Confirmacao Pendente:</b> Para aceitar chamados e ficar online, preencha seus dados e confirme uma foto <b>bonita e iluminada</b> da oficina, moto ou guincho para passar seguranca ao cliente.
                         </div>
                         <div id="orders-container" style="margin-top: 8px;"></div>
                     </div>
 
                     <div class="card card-mech">
                         <h2><span><i class="fa-solid fa-circle-check"></i> Chamados Realizados & Valores Pagos</span></h2>
-                        <p style="font-size: 11px; color: #333; margin-bottom: 8px;">Histórico salvo dos serviços concluídos e valores creditados/pagos.</p>
+                        <p style="font-size: 11px; color: #333; margin-bottom: 8px;">Historico salvo dos servicos concluidos e valores creditados/pagos.</p>
                         <div id="mech-completed-orders-list" style="max-height: 240px; overflow-y: auto;">
-                            <p style="font-size: 12px; color: #333;">Nenhum chamado concluído ainda.</p>
+                            <p style="font-size: 12px; color: #333;">Nenhum chamado concluido ainda.</p>
                         </div>
                     </div>
                 </div>
             </div>
         </main>
 
-        <!-- MODAL CONFIRMAÇÃO CLIENTE -->
+        <!-- MODAL CONFIRMACAO CLIENTE -->
         <div id="modal-confirm" class="modal-overlay">
             <div class="modal-content">
                 <div class="modal-title"><i class="fa-solid fa-circle-check"></i> Confirmar Chamado</div>
-                <p style="font-size: 12px; color: #333; text-align: center; margin-bottom: 10px;">O valor exato será calculado automaticamente com base na distância do prestador que aceitar o chamado.</p>
+                <p style="font-size: 12px; color: #333; text-align: center; margin-bottom: 10px;">O valor exato sera calculado automaticamente com base na distancia do prestador que aceitar o chamado.</p>
                 
                 <div class="mech-profile-box">
-                    <p><b>Prestador Mais Próximo Detectado:</b> <span id="modal-nearest-name">Calculando...</span></p>
-                    <p><b>Distância Automática via GPS:</b> <span id="modal-km-text">-- km</span></p>
+                    <p><b>Prestador Mais Proximo Detectado:</b> <span id="modal-nearest-name">Calculando...</span></p>
+                    <p><b>Distancia Automatica via GPS:</b> <span id="modal-km-text">-- km</span></p>
                     <p><b>Pagamento Escolhido:</b> <span id="modal-pay-mode-text" style="text-transform:uppercase; font-weight:bold;">PIX</span></p>
                 </div>
 
@@ -717,7 +829,7 @@
             </div>
         </div>
 
-        <!-- MODAL DETALHES DA OFICINA -->
+        <!-- MODAL DETALHES DA OFICINA / BORRACHEIRO / PECAS -->
         <div id="modal-shop-details" class="modal-overlay">
             <div class="modal-content">
                 <div class="modal-title" id="shop-modal-title"><i class="fa-solid fa-store"></i> Oficina Parceira</div>
@@ -727,14 +839,14 @@
                 <div class="mech-profile-box" id="shop-modal-info" style="line-height: 1.6;"></div>
                 
                 <div style="margin-top: 10px;">
-                    <h4 style="font-size: 13px; color: #0288d1; margin-bottom: 5px;"><i class="fa-solid fa-star"></i> Avaliações dos Clientes</h4>
+                    <h4 style="font-size: 13px; color: #0288d1; margin-bottom: 5px;"><i class="fa-solid fa-star"></i> Avaliacoes dos Clientes</h4>
                     <div id="shop-modal-reviews-list" style="max-height: 100px; overflow-y: auto; background: rgba(255,255,255,0.9); padding: 8px; border: 1px solid #ddd; border-radius: 12px; font-size: 11px; color:#111;">
-                        Nenhuma avaliação ainda.
+                        Nenhuma avaliacao ainda.
                     </div>
                 </div>
 
                 <div style="display: flex; gap: 8px; margin-top: 12px;">
-                    <button type="button" class="btn-primary" style="background: rgba(22, 163, 74, 0.85); margin-top: 0; flex: 1;" onclick="openWazeOrMapsRoute()"><i class="fa-solid fa-diamond-turn-right"></i> Ir até lá (GPS)</button>
+                    <button type="button" class="btn-primary" style="background: rgba(22, 163, 74, 0.85); margin-top: 0; flex: 1;" onclick="openWazeOrMapsRoute()"><i class="fa-solid fa-diamond-turn-right"></i> Ir ate la (GPS)</button>
                     <button type="button" class="btn-primary" style="background: rgba(100, 116, 139, 0.8); margin-top: 0; flex: 1;" onclick="closeShopDetailsModal()">Fechar</button>
                 </div>
             </div>
@@ -743,13 +855,13 @@
         <!-- MODAL DETALHES DE CONTA CONECTADA (ADMIN) -->
         <div id="modal-account-detail" class="modal-overlay">
             <div class="modal-content">
-                <div class="modal-title"><i class="fa-solid fa-user-gear"></i> Detalhes & Gestão de Conta</div>
+                <div class="modal-title"><i class="fa-solid fa-user-gear"></i> Detalhes & Gestao de Conta</div>
                 <div style="text-align: center; margin-bottom: 10px;">
                     <img id="admin-acc-img" src="" alt="Foto Perfil" style="width: 80px; height: 80px; object-fit: cover; border-radius: 50%; border: 2px solid #0288d1; display: inline-block;">
                 </div>
                 
                 <div class="mech-profile-box">
-                    <label>Nome do Usuário / Oficina:</label>
+                    <label>Nome do Usuario / Oficina:</label>
                     <input type="text" id="adm-edit-acc-name">
 
                     <label style="margin-top:6px;">Telefone / WhatsApp:</label>
@@ -760,14 +872,14 @@
                 </div>
 
                 <div style="display:flex; gap:8px; margin-top:10px;">
-                    <button type="button" class="btn-primary" style="background: rgba(22, 163, 74, 0.85); margin-top:0; flex:1;" onclick="saveAdminAccountEdit()">Salvar Edição</button>
+                    <button type="button" class="btn-primary" style="background: rgba(22, 163, 74, 0.85); margin-top:0; flex:1;" onclick="saveAdminAccountEdit()">Salvar Edicao</button>
                     <button type="button" class="btn-primary" style="background: rgba(220, 38, 38, 0.85); margin-top:0; flex:1;" onclick="deleteAdminAccountLog()">Excluir Log</button>
                 </div>
                 <button type="button" class="btn-primary" style="background: rgba(100, 116, 139, 0.8); margin-top:8px;" onclick="closeAccountDetailModal()">Fechar</button>
             </div>
         </div>
 
-        <!-- MODAL LISTA DE USUÁRIOS LOGADOS -->
+        <!-- MODAL LISTA DE USUARIOS LOGADOS -->
         <div id="modal-logged-users" class="modal-overlay">
             <div class="modal-content">
                 <div class="modal-title"><i class="fa-solid fa-users"></i> Contas Conectadas e Logs (Editar/Excluir)</div>
@@ -778,15 +890,15 @@
             </div>
         </div>
 
-        <!-- MODAL FECHAMENTO DO MECÂNICO -->
+        <!-- MODAL FECHAMENTO DO MECANICO -->
         <div id="modal-complete-service" class="modal-overlay">
             <div class="modal-content">
-                <div class="modal-title"><i class="fa-solid fa-star"></i> Receber e Finalizar Serviço</div>
-                <p style="font-size: 12px; color: #333; text-align: center;">Peça o PIN ao cliente, confirme o pagamento e deixe sua avaliação:</p>
+                <div class="modal-title"><i class="fa-solid fa-star"></i> Receber e Finalizar Servico</div>
+                <p style="font-size: 12px; color: #333; text-align: center;">Peca o PIN ao cliente, confirme o pagamento e deixe sua avaliacao:</p>
 
                 <div class="mech-profile-box" id="closing-order-summary" style="font-size:12px;">
                     <b>Forma de Pagamento do Cliente:</b> <span id="closing-pay-mode-label">PIX</span><br>
-                    <b>Valor do Serviço:</b> <span id="closing-service-val-label">R$ 0,00</span><br>
+                    <b>Valor do Servico:</b> <span id="closing-service-val-label">R$ 0,00</span><br>
                     <span id="closing-cash-details-line" style="display:none;"></span>
                 </div>
 
@@ -795,11 +907,11 @@
                     <label style="margin-top:4px;">Valor do Troco a Enviar Online ao Cliente (R$):</label>
                     <input type="number" step="0.01" min="0" id="mechanic-online-change-input" placeholder="Ex: 32.50" oninput="updateCashChangePreview()">
                     <p id="cash-change-balance-impact" style="font-size:11px; color:#b91c1c; font-weight:bold; margin-top:6px;">
-                        O valor do troco online será debitado do seu saldo (podendo deixar seu saldo negativo) e enviado ao cliente como troco online.
+                        O valor do troco online sera debitado do seu saldo (podendo deixar seu saldo negativo) e enviado ao cliente como troco online.
                     </p>
                 </div>
 
-                <label>PIN de 4 Dígitos do Cliente:</label>
+                <label>PIN de 4 Digitos do Cliente:</label>
                 <input type="text" id="input-closing-pin" maxlength="4" placeholder="Ex: 4829" style="text-align:center; font-size:18px; letter-spacing:4px;">
 
                 <label style="margin-top:12px;">Avaliar Cliente (Estrelas de 1 a 5):</label>
@@ -807,21 +919,21 @@
                     <option value="5">⭐⭐⭐⭐⭐ Excelente Cliente (5/5)</option>
                     <option value="4">⭐⭐⭐⭐ Muito Bom (4/5)</option>
                     <option value="3">⭐⭐⭐ Regular (3/5)</option>
-                    <option value="1">⭐ Problemático (1/5)</option>
+                    <option value="1">⭐ Problematico (1/5)</option>
                 </select>
 
-                <label>Comentário sobre o Atendimento:</label>
-                <input type="text" id="review-comment-input" placeholder="Ex: Pagamento rápido, educado...">
+                <label>Comentario sobre o Atendimento:</label>
+                <input type="text" id="review-comment-input" placeholder="Ex: Pagamento rapido, educado...">
 
                 <div id="closing-pix-box" style="margin-top: 10px; text-align: center;">
-                    <p style="font-size: 11px; color: #333; font-weight:bold;">QR Code Pix Padrão Banco Central:</p>
+                    <p style="font-size: 11px; color: #333; font-weight:bold;">QR Code Pix Padrao Banco Central:</p>
                     <div style="background:#fff; padding:12px; border:1px solid #ddd; border-radius:16px; display:inline-block; margin-top:5px;">
                         <div id="qr-code-container" style="width:150px; height:150px; margin:0 auto; display:flex; align-items:center; justify-content:center;"></div>
                         <p style="font-size: 12px; color:#16a34a; font-weight:bold; margin-top:6px;" id="qr-valor-label">Valor: R$ 0,00</p>
                         <p style="font-size: 11px; color:#dc2626; font-weight:bold;">RESGATE 24 HORAS LTDA</p>
                         <p style="font-size: 10px; color:#333;">CNPJ: 70.004.251/0001-20</p>
                     </div>
-                    <button type="button" class="btn-primary" style="background: rgba(2, 136, 209, 0.85); margin-top:8px; padding:8px; font-size:12px;" onclick="copyPixCodeToClipboard()"><i class="fa-solid fa-copy"></i> Copiar Código Pix (Copia e Cola)</button>
+                    <button type="button" class="btn-primary" style="background: rgba(2, 136, 209, 0.85); margin-top:8px; padding:8px; font-size:12px;" onclick="copyPixCodeToClipboard()"><i class="fa-solid fa-copy"></i> Copiar Codigo Pix (Copia e Cola)</button>
                 </div>
 
                 <button type="button" class="btn-primary" style="background: rgba(22, 163, 74, 0.88); margin-top: 15px;" onclick="finalizeServiceExecution()"><i class="fa-solid fa-check-double"></i> Confirmar Recebimento e Concluir</button>
@@ -829,11 +941,11 @@
             </div>
         </div>
 
-        <!-- MODAL CLIENTE AVALIAR MECÂNICO APÓS CONCLUSÃO -->
+        <!-- MODAL CLIENTE AVALIAR MECANICO APOS CONCLUSAO -->
         <div id="modal-client-rate-mech" class="modal-overlay">
             <div class="modal-content">
-                <div class="modal-title" style="color:#16a34a;"><i class="fa-solid fa-circle-check"></i> Serviço Concluído!</div>
-                <p style="font-size: 13px; color: #111; text-align: center; margin-bottom: 10px;">O prestador confirmou o encerramento do atendimento. Como foi o serviço de <b id="rate-mech-name-label">Oficina</b>?</p>
+                <div class="modal-title" style="color:#16a34a;"><i class="fa-solid fa-circle-check"></i> Servico Concluido!</div>
+                <p style="font-size: 13px; color: #111; text-align: center; margin-bottom: 10px;">O prestador confirmou o encerramento do atendimento. Como foi o servico de <b id="rate-mech-name-label">Oficina</b>?</p>
 
                 <label>Avaliar Prestador (Estrelas de 1 a 5):</label>
                 <select id="client-rate-mech-stars">
@@ -844,10 +956,10 @@
                     <option value="1">⭐ Ruim (1/5)</option>
                 </select>
 
-                <label>Deixe seu Comentário:</label>
-                <input type="text" id="client-rate-mech-comment" placeholder="Ex: Chegou rápido e resolveu o problema!">
+                <label>Deixe seu Comentario:</label>
+                <input type="text" id="client-rate-mech-comment" placeholder="Ex: Chegou rapido e resolveu o problema!">
 
-                <button type="button" class="btn-primary" style="background: rgba(22, 163, 74, 0.88); margin-top: 15px;" onclick="submitClientReviewForMechanic()"><i class="fa-solid fa-paper-plane"></i> Enviar Avaliação</button>
+                <button type="button" class="btn-primary" style="background: rgba(22, 163, 74, 0.88); margin-top: 15px;" onclick="submitClientReviewForMechanic()"><i class="fa-solid fa-paper-plane"></i> Enviar Avaliacao</button>
             </div>
         </div>
 
@@ -859,7 +971,7 @@
         </a>
 
         <footer>
-            <p>&copy; 2026 Resgate 24 Horas - Plataforma de Socorro Mecânico</p>
+            <p>&copy; 2026 Resgate 24 Horas - Plataforma de Socorro Mecanico</p>
         </footer>
     </div>
 
@@ -889,6 +1001,9 @@
         var mapClient = null;
         var mapMechanic = null;
         var mechLiveMarker = null;
+        var mechRedOrderMarkers = [];
+        var mechShopMarkers = [];
+        var mechSelfMarker = null;
         var watchPosId = null;
         var shopMarkers = [];
         var activeSelectedShop = null;
@@ -903,10 +1018,11 @@
 
         var winchPrecheckVehiclePhoto = "";
         var winchPrecheckDocPhoto = "";
+        var newSpotUploadedPhoto = "";
 
         var clientLat = -23.4800;
         var clientLng = -46.3500;
-        var nearestProviderData = { name: "Oficina Próxima", distanceKm: 3.5, pricePerKm: 3.50 };
+        var nearestProviderData = { name: "Oficina Proxima", distanceKm: 3.5, pricePerKm: 3.50 };
 
         var selectedLocationContext = 'Cidade Urbana';
         var selectedVehicleType = 'Moto';
@@ -929,6 +1045,136 @@
                 dbSubscriptions[key].ref.off('value', dbSubscriptions[key].cb);
                 delete dbSubscriptions[key];
             }
+        }
+
+        function getSegmentColor(segmentOrType) {
+            var val = (segmentOrType || '').toLowerCase();
+            if (val.includes('borrach')) return '#f97316'; // Laranja - Borracharia
+            if (val.includes('moto') && (val.includes('pec') || val.includes('peç') || val.includes('auto'))) return '#7c3aed'; // Roxo - Pecas de Moto
+            if (val.includes('pec') || val.includes('peç')) return '#7c3aed'; // Roxo - Pecas
+            if (val.includes('moto') || val.includes('mecanica de moto') || val.includes('mecânica de moto')) return '#2563eb'; // Azul - Mecanica de Moto
+            return '#16a34a'; // Verde - Oficina Mecanica / Guincho / Online
+        }
+
+        function getSegmentLabel(segmentOrType) {
+            var val = (segmentOrType || '').toLowerCase();
+            if (val.includes('borrach')) return 'Borracharia';
+            if (val.includes('pec') || val.includes('peç')) return 'Pecas de Moto';
+            if (val.includes('moto')) return 'Mecanica de Moto';
+            return segmentOrType || 'Oficina Mecanica';
+        }
+
+        function createColoredPinIcon(colorHex, pulseRed) {
+            var pulseStyle = pulseRed ? 'animation: sosRedPulse 1.4s infinite; border: 3px solid #fff;' : 'border: 2px solid #fff;';
+            var sizePx = pulseRed ? 22 : 18;
+            var halfPx = Math.round(sizePx / 2);
+            return L.divIcon({
+                className: 'custom-pin',
+                html: `<div style="background-color: ${colorHex}; width: ${sizePx}px; height: ${sizePx}px; border-radius: 50%; ${pulseStyle} box-shadow: 0 0 6px rgba(0,0,0,0.55);"></div>`,
+                iconSize: [sizePx, sizePx],
+                iconAnchor: [halfPx, halfPx]
+            });
+        }
+
+        function openAddNearbySpotModal() {
+            newSpotUploadedPhoto = "";
+            var prev = document.getElementById('spot-photo-preview');
+            if (prev) {
+                prev.src = "";
+                prev.style.display = "none";
+            }
+            document.getElementById('spot-name-input').value = "";
+            document.getElementById('spot-address-input').value = "";
+            document.getElementById('spot-phone-input').value = "";
+
+            var baseLat = (currentRole === 'mechanic' && currentMechanic && currentMechanic.lat) ? currentMechanic.lat : clientLat;
+            var baseLng = (currentRole === 'mechanic' && currentMechanic && currentMechanic.lng) ? currentMechanic.lng : clientLng;
+            document.getElementById('spot-lat-input').value = parseFloat(baseLat || -23.4800).toFixed(6);
+            document.getElementById('spot-lng-input').value = parseFloat(baseLng || -46.3500).toFixed(6);
+
+            document.getElementById('modal-add-nearby-spot').classList.add('active');
+        }
+
+        function closeAddNearbySpotModal() {
+            document.getElementById('modal-add-nearby-spot').classList.remove('active');
+        }
+
+        function handleSpotPhotoUpload(event) {
+            var file = event.target.files[0];
+            if (!file) return;
+            compressImageFile(file, 800, 800, 0.72).then((dataUrl) => {
+                newSpotUploadedPhoto = dataUrl;
+                var prev = document.getElementById('spot-photo-preview');
+                prev.src = dataUrl;
+                prev.style.display = 'block';
+            }).catch(() => {
+                alert("⚠️ Nao foi possivel carregar a foto.");
+            });
+        }
+
+        function fillSpotGpsNow() {
+            if (!navigator.geolocation) {
+                alert("⚠️ Geolocalizacao indisponivel neste dispositivo.");
+                return;
+            }
+            navigator.geolocation.getCurrentPosition(function(pos) {
+                var lat = pos.coords.latitude;
+                var lng = pos.coords.longitude;
+                clientLat = lat;
+                clientLng = lng;
+                if (currentMechanic) {
+                    currentMechanic.lat = lat;
+                    currentMechanic.lng = lng;
+                }
+                document.getElementById('spot-lat-input').value = lat.toFixed(6);
+                document.getElementById('spot-lng-input').value = lng.toFixed(6);
+                alert("📍 GPS atual cravado no formulario!");
+            }, function() {
+                alert("⚠️ Nao foi possivel pegar o GPS. Verifique a permissao.");
+            }, { enableHighAccuracy: true });
+        }
+
+        function saveNearbySpot() {
+            var name = document.getElementById('spot-name-input').value.trim();
+            var segment = document.getElementById('spot-segment-select').value;
+            var availability = document.getElementById('spot-availability-select').value;
+            var addr = document.getElementById('spot-address-input').value.trim() || "Proximo ao local atual";
+            var phone = document.getElementById('spot-phone-input').value.trim() || "(11) 99999-9999";
+            var latVal = parseFloat(document.getElementById('spot-lat-input').value);
+            var lngVal = parseFloat(document.getElementById('spot-lng-input').value);
+
+            if (!name) {
+                alert("⚠️ Informe o nome do borracheiro ou estabelecimento.");
+                return;
+            }
+
+            var spotId = 'SPOT-' + Math.floor(Math.random() * 90000 + 10000);
+            var defaultImgs = {
+                'Borracharia': 'https://images.unsplash.com/photo-1580273916550-e323be2ae537?auto=format&fit=crop&w=800&q=70',
+                'Mecanica de Moto': 'https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=800&q=70',
+                'Pecas de Moto': 'https://images.unsplash.com/photo-1530046339160-ce3e530c7d2f?auto=format&fit=crop&w=800&q=70',
+                'Oficina Mecanica': 'https://images.unsplash.com/photo-1625047509248-ec889cbff17f?auto=format&fit=crop&w=800&q=70'
+            };
+
+            var newSpot = {
+                id: spotId,
+                name: name,
+                type: segment,
+                segment: segment,
+                availability: availability,
+                address: addr,
+                phone: phone,
+                hours: availability,
+                img: newSpotUploadedPhoto || defaultImgs[segment] || defaultImgs['Borracharia'],
+                lat: !isNaN(latVal) ? latVal : clientLat,
+                lng: !isNaN(lngVal) ? lngVal : clientLng,
+                addedByRole: currentRole
+            };
+
+            rtdb.ref('resgate_shops/' + spotId).set(newSpot).then(() => {
+                closeAddNearbySpotModal();
+                alert(`✅ ${name} (${segment} • ${availability}) salvo e exibido nos mapas!`);
+            });
         }
 
         function compressImageFile(file, maxWidth, maxHeight, quality) {
@@ -1060,12 +1306,12 @@
             if (!currentPixCopyPaste) return;
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(currentPixCopyPaste).then(() => {
-                    alert("📋 Código Pix Copia e Cola copiado! Cole no app de qualquer banco.");
+                    alert("📋 Codigo Pix Copia e Cola copiado! Cole no app de qualquer banco.");
                 }).catch(() => {
-                    prompt("Copie o código Pix abaixo:", currentPixCopyPaste);
+                    prompt("Copie o codigo Pix abaixo:", currentPixCopyPaste);
                 });
             } else {
-                prompt("Copie o código Pix abaixo:", currentPixCopyPaste);
+                prompt("Copie o codigo Pix abaixo:", currentPixCopyPaste);
             }
         }
 
@@ -1083,13 +1329,13 @@
         }
 
         function openSupportWhatsApp() {
-            window.open("https://api.whatsapp.com/send?phone=" + SUPPORT_PHONE + "&text=" + encodeURIComponent("Olá! Preciso de suporte no Resgate 24 Horas."), '_blank');
+            window.open("https://api.whatsapp.com/send?phone=" + SUPPORT_PHONE + "&text=" + encodeURIComponent("Ola! Preciso de suporte no Resgate 24 Horas."), '_blank');
         }
 
         function botReply(action) {
             var stream = document.getElementById('bot-chat-stream');
             if(!stream) return;
-            var text = (action === 'como') ? "O Resgate 24 Horas detecta via GPS a oficina mais próxima e calcula o valor automaticamente. Você só paga ao concluir!" : "Você pode pagar via Pix (QR Code válido em todos os bancos) ou em dinheiro (com opção de receber troco online pela plataforma).";
+            var text = (action === 'como') ? "O Resgate 24 Horas detecta via GPS a oficina mais proxima e calcula o valor automaticamente. Voce so paga ao concluir!" : "Voce pode pagar via Pix (QR Code valido em todos os bancos) ou em dinheiro (com opcao de receber troco online pela plataforma).";
             stream.innerHTML += `<div class="bot-msg user">${action === 'como' ? 'Como funciona?' : 'Sobre o Pagamento'}</div>`;
             stream.innerHTML += `<div class="bot-msg">${text}</div>`;
             stream.scrollTop = stream.scrollHeight;
@@ -1137,13 +1383,13 @@
                     dPrev.style.display = 'block';
                 }
             }).catch(() => {
-                alert("⚠️ Não foi possível processar a imagem. Tente novamente.");
+                alert("⚠️ Nao foi possivel processar a imagem. Tente novamente.");
             });
         }
 
         function confirmWinchPreCheckAndLogin() {
             if (!winchPrecheckVehiclePhoto || !winchPrecheckDocPhoto) {
-                alert("⚠️ É obrigatório enviar a foto do guincho e a foto/imagem do documento do guincho antes de entrar na conta.");
+                alert("⚠️ E obrigatorio enviar a foto do guincho e a foto/imagem do documento do guincho antes de entrar na conta.");
                 return;
             }
             if (!currentMechanic) currentMechanic = {};
@@ -1179,7 +1425,7 @@
             var pixKey = document.getElementById('withdraw-pix-key-input').value.trim();
 
             if (isNaN(amountVal) || amountVal <= 0) {
-                alert("⚠️ Informe um valor válido para pedir o resgate.");
+                alert("⚠️ Informe um valor valido para pedir o resgate.");
                 return;
             }
             if (!pixKey) {
@@ -1187,7 +1433,7 @@
                 return;
             }
             if (amountVal > currentWalletBalance) {
-                alert("⚠️ Saldo insuficiente para resgatar esse valor. Seu saldo disponível é " + formatBRL(currentWalletBalance) + ".");
+                alert("⚠️ Saldo insuficiente para resgatar esse valor. Seu saldo disponivel e " + formatBRL(currentWalletBalance) + ".");
                 return;
             }
 
@@ -1197,14 +1443,14 @@
                 return parseFloat((currentBal - amountVal).toFixed(2));
             }, (err, committed) => {
                 if (err || !committed) {
-                    alert("⚠️ Não foi possível concluir o pedido de resgate agora. Verifique seu saldo.");
+                    alert("⚠️ Nao foi possivel concluir o pedido de resgate agora. Verifique seu saldo.");
                     return;
                 }
 
                 var reqData = {
                     mechanicId: currentMechanic.id,
                     mechanicName: currentMechanic.name || 'Profissional',
-                    mechanicType: currentMechanic.type || 'Mecânico',
+                    mechanicType: currentMechanic.type || 'Mecanico',
                     amount: amountVal.toFixed(2),
                     pixKey: pixKey,
                     status: 'solicitado',
@@ -1235,7 +1481,7 @@
                 items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
                 items = items.slice(0, 4);
 
-                var html = '<div style="font-size:11px; font-weight:bold; color:#1e3a8a; margin-top:6px;">Últimos pedidos de resgate:</div>';
+                var html = '<div style="font-size:11px; font-weight:bold; color:#1e3a8a; margin-top:6px;">Ultimos pedidos de resgate:</div>';
                 items.forEach((it) => {
                     var badgeColor = it.status === 'pago' ? '#dcfce7' : (it.status === 'recusado' ? '#fee2e2' : '#dbeafe');
                     var textColor = it.status === 'pago' ? '#15803d' : (it.status === 'recusado' ? '#b91c1c' : '#1d4ed8');
@@ -1267,7 +1513,7 @@
             var completed = cachedAllOrders.filter(o => o.status === 'completed' && (!mechId || o.mechanicId === mechId));
 
             if (completed.length === 0) {
-                box.innerHTML = '<p style="font-size:12px; color:#333;">Nenhum chamado concluído ainda.</p>';
+                box.innerHTML = '<p style="font-size:12px; color:#333;">Nenhum chamado concluido ainda.</p>';
                 return;
             }
 
@@ -1278,11 +1524,11 @@
                 var payModeLabel = o.paymentMode === 'cash' ? 'Dinheiro' : 'Pix';
                 html += `<div class="completed-order-item">
                     <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <b>✅ ${o.problem || 'Serviço'} — ${o.clientName || 'Cliente'}</b>
+                        <b>✅ ${o.problem || 'Servico'} — ${o.clientName || 'Cliente'}</b>
                         <span style="color:#15803d; font-weight:bold;">${formatBRL(paidVal)}</span>
                     </div>
                     <div style="color:#374151; font-size:11px; margin-top:3px;">
-                        Pgto: <b>${payModeLabel}</b> • Distância: <b>${o.distanceKm || '--'} km</b> • Total serviço: ${formatBRL(o.clientTotal || 0)}
+                        Pgto: <b>${payModeLabel}</b> • Distancia: <b>${o.distanceKm || '--'} km</b> • Total servico: ${formatBRL(o.clientTotal || 0)}
                     </div>
                 </div>`;
             });
@@ -1470,7 +1716,7 @@
                     clientLng = pos.coords.longitude;
                     proceedDirectLogin(targetRole, pos.coords.latitude, pos.coords.longitude);
                 }, function() {
-                    alert("⚠️ Ative a geolocalização para cálculo preciso de distância.");
+                    alert("⚠️ Ative a geolocalizacao para calculo preciso de distancia.");
                     proceedDirectLogin(targetRole, -23.4800, -46.3500);
                 }, { enableHighAccuracy: true, timeout: 10000 });
             } else {
@@ -1506,22 +1752,22 @@
 
                 currentMechanic = {
                     id: mechId,
-                    name: savedMechName || (role === 'winch' ? "Guincho 24h Express (Google Auth)" : "Oficina Mecânica Parceira (Google Auth)"),
+                    name: savedMechName || (role === 'winch' ? "Guincho 24h Express (Google Auth)" : "Oficina Mecanica Parceira (Google Auth)"),
                     shopPhoto: sPhoto,
                     winchVehiclePhoto: vPhoto || "",
                     winchDocPhoto: dPhoto || "",
-                    specialty: (currentMechanic && currentMechanic.specialty) ? currentMechanic.specialty : (role === 'winch' ? "Guincho e Reboque" : "Mecânica Geral & Borracharia"),
+                    specialty: (currentMechanic && currentMechanic.specialty) ? currentMechanic.specialty : (role === 'winch' ? "Guincho e Reboque" : "Mecanica Geral & Borracharia"),
                     pricePerKm: (currentMechanic && currentMechanic.pricePerKm) ? currentMechanic.pricePerKm : "3.00",
                     phone: "(11) 99999-9999",
                     nightPhone: (currentMechanic && currentMechanic.nightPhone) ? currentMechanic.nightPhone : "(11) 98888-7777",
                     pixKey: (currentMechanic && currentMechanic.pixKey) ? currentMechanic.pixKey : "70004251000120",
                     address: (currentMechanic && currentMechanic.address) ? currentMechanic.address : "Itaquaquecetuba - SP",
-                    hours: (currentMechanic && currentMechanic.hours) ? currentMechanic.hours : "08:00 às 18:00",
+                    hours: (currentMechanic && currentMechanic.hours) ? currentMechanic.hours : "08:00 as 18:00",
                     negotiable: true,
                     online: false,
                     photoConfirmed: currentMechanic ? Boolean(currentMechanic.photoConfirmed) : false,
                     isVerified: currentMechanic ? Boolean(currentMechanic.isVerified) : false,
-                    type: role === 'winch' ? "Guincho" : "Mecânico",
+                    type: role === 'winch' ? "Guincho" : "Mecanico",
                     lat: lat,
                     lng: lng
                 };
@@ -1592,11 +1838,11 @@
             var photoOkChecked = document.getElementById('confirm-photo-quality-check').checked;
             
             if(!nameVal || !phoneVal || !currentMechanic.shopPhoto) {
-                alert("⚠️ Para passar segurança ao cliente, preencha seus dados obrigatórios e envie uma foto bonita e iluminada da oficina, moto ou guincho!");
+                alert("⚠️ Para passar seguranca ao cliente, preencha seus dados obrigatorios e envie uma foto bonita e iluminada da oficina, moto ou guincho!");
                 return;
             }
             if(!photoOkChecked) {
-                alert("⚠️ Marque a caixa confirmando que a foto está bonita, iluminada e nítida para o cliente.");
+                alert("⚠️ Marque a caixa confirmando que a foto esta bonita, iluminada e nitida para o cliente.");
                 return;
             }
 
@@ -1690,7 +1936,7 @@
                 var reqBox = document.getElementById('admin-withdraw-requests-list');
                 if (!reqBox) return;
                 if (!snap.exists()) {
-                    reqBox.innerHTML = '<p style="font-size:12px; color:#333;">Nenhuma solicitação de resgate no momento.</p>';
+                    reqBox.innerHTML = '<p style="font-size:12px; color:#333;">Nenhuma solicitacao de resgate no momento.</p>';
                     return;
                 }
                 var allReqs = [];
@@ -1743,14 +1989,15 @@
                     var shopId = s.id || child.key;
                     s.id = shopId;
                     cachedAdminShops[shopId] = s;
+                    var segColor = getSegmentColor(s.type || s.segment);
 
                     html += `
-                        <div class="admin-shop-item">
+                        <div class="admin-shop-item" style="border-left:4px solid ${segColor};">
                             <div style="display:flex; justify-content:space-between; align-items:center;">
                                 <b>${s.name}</b>
-                                <span style="font-size:10px; background:#ffedd5; color:#c2410c; padding:2px 8px; border-radius:20px; font-weight:bold;">${s.type || 'Oficina'}</span>
+                                <span style="font-size:10px; background:${segColor}; color:#fff; padding:2px 8px; border-radius:20px; font-weight:bold;">${s.type || 'Oficina'}</span>
                             </div>
-                            <div style="color:#333; margin-top:3px;">📍 ${s.address || 'Sem endereço'} | 📞 ${s.phone || '--'}</div>
+                            <div style="color:#333; margin-top:3px;">🕒 ${s.availability || s.hours || '24h'} • 📍 ${s.address || 'Sem endereco'} | 📞 ${s.phone || '--'}</div>
                             <div style="color:#0369a1; font-size:11px; margin-top:2px;"><b>GPS:</b> ${parseFloat(s.lat || 0).toFixed(6)}, ${parseFloat(s.lng || 0).toFixed(6)}</div>
                             <div class="admin-shop-actions">
                                 <button type="button" class="btn-mini" style="background:rgba(2, 136, 209, 0.88);" onclick="stampShopGpsNow('${shopId}')"><i class="fa-solid fa-crosshairs"></i> Cravar GPS</button>
@@ -1781,8 +2028,8 @@
                             firebaseKey: 'resgate_mechanics/' + child.key,
                             id: proId,
                             name: m.name,
-                            type: m.type || "Mecânico / Prestador",
-                            phone: m.nightPhone || m.phone || "Não informado",
+                            type: m.type || "Mecanico / Prestador",
+                            phone: m.nightPhone || m.phone || "Nao informado",
                             photo: m.shopPhoto || m.winchVehiclePhoto || "https://images.unsplash.com/photo-1581092335397-9583fe92d232"
                         });
 
@@ -1808,7 +2055,7 @@
                             id: child.key,
                             name: u.name,
                             type: "Cliente / Motorista",
-                            phone: u.phone || "Não informado",
+                            phone: u.phone || "Nao informado",
                             photo: u.selfie || "https://images.unsplash.com/photo-1534528741775-53994a69daeb"
                         });
                     });
@@ -1861,11 +2108,11 @@
                 <p><b>Nome:</b> ${pro.name || '--'}</p>
                 <p><b>Perfil:</b> ${pro.type || 'Profissional'}</p>
                 <p><b>Especialidade:</b> ${pro.specialty || '--'}</p>
-                <p><b>Endereço:</b> ${pro.address || '--'}</p>
-                <p><b>Horário:</b> ${pro.hours || '--'}</p>
+                <p><b>Endereco:</b> ${pro.address || '--'}</p>
+                <p><b>Horario:</b> ${pro.hours || '--'}</p>
                 <p><b>Telefone / WhatsApp:</b> ${pro.nightPhone || pro.phone || '--'}</p>
                 <p><b>Chave Pix:</b> ${pro.pixKey || '--'}</p>
-                <p><b>Preço por KM:</b> R$ ${pro.pricePerKm || '3.00'}</p>
+                <p><b>Preco por KM:</b> R$ ${pro.pricePerKm || '3.00'}</p>
                 <p><b>GPS:</b> ${pro.lat ? parseFloat(pro.lat).toFixed(6) : '--'}, ${pro.lng ? parseFloat(pro.lng).toFixed(6) : '--'}</p>
             `;
             var docBox = document.getElementById('pro-detail-doc-box');
@@ -1961,7 +2208,7 @@
             var shop = cachedAdminShops[shopId];
             if (!shop) return;
             if (!navigator.geolocation) {
-                alert("⚠️ Geolocalização não disponível neste navegador.");
+                alert("⚠️ Geolocalizacao nao disponivel neste navegador.");
                 return;
             }
             navigator.geolocation.getCurrentPosition(function(pos) {
@@ -1974,7 +2221,7 @@
                     alert(`📍 GPS cravado para "${shop.name}"!\nLat: ${newLat} | Lng: ${newLng}`);
                 });
             }, function() {
-                alert("⚠️ Não foi possível capturar o GPS. Verifique a permissão de localização.");
+                alert("⚠️ Nao foi possivel capturar o GPS. Verifique a permissao de localizacao.");
             }, { enableHighAccuracy: true });
         }
 
@@ -1983,7 +2230,8 @@
             if (!s) return;
             document.getElementById('edit-shop-id').value = shopId;
             document.getElementById('edit-shop-name').value = s.name || '';
-            document.getElementById('edit-shop-type').value = s.type || 'Oficina Mecânica';
+            document.getElementById('edit-shop-type').value = s.type || 'Oficina Mecanica';
+            document.getElementById('edit-shop-availability').value = s.availability || '24 Horas (Aberto)';
             document.getElementById('edit-shop-addr').value = s.address || '';
             document.getElementById('edit-shop-phone').value = s.phone || '';
             document.getElementById('edit-shop-hours').value = s.hours || '';
@@ -1999,13 +2247,13 @@
 
         function stampGpsInEditModal() {
             if (!navigator.geolocation) {
-                alert("⚠️ Geolocalização não disponível neste navegador.");
+                alert("⚠️ Geolocalizacao nao disponivel neste navegador.");
                 return;
             }
             navigator.geolocation.getCurrentPosition(function(pos) {
                 document.getElementById('edit-shop-lat').value = pos.coords.latitude.toFixed(6);
                 document.getElementById('edit-shop-lng').value = pos.coords.longitude.toFixed(6);
-                alert("📍 Coordenadas GPS atualizadas no formulário!");
+                alert("📍 Coordenadas GPS atualizadas no formulario!");
             }, function() {
                 alert("⚠️ Erro ao obter GPS.");
             }, { enableHighAccuracy: true });
@@ -2021,6 +2269,8 @@
                 id: shopId,
                 name: document.getElementById('edit-shop-name').value.trim(),
                 type: document.getElementById('edit-shop-type').value,
+                segment: document.getElementById('edit-shop-type').value,
+                availability: document.getElementById('edit-shop-availability').value,
                 address: document.getElementById('edit-shop-addr').value.trim(),
                 phone: document.getElementById('edit-shop-phone').value.trim(),
                 hours: document.getElementById('edit-shop-hours').value.trim(),
@@ -2061,11 +2311,14 @@
             e.preventDefault();
             var latVal = parseFloat(document.getElementById('adm-shop-lat').value);
             var lngVal = parseFloat(document.getElementById('adm-shop-lng').value);
+            var segVal = document.getElementById('adm-shop-type').value;
 
             var newShop = {
                 id: 'SHOP-' + Math.floor(Math.random()*90000+10000),
                 name: document.getElementById('adm-shop-name').value,
-                type: document.getElementById('adm-shop-type').value,
+                type: segVal,
+                segment: segVal,
+                availability: document.getElementById('adm-shop-availability').value,
                 address: document.getElementById('adm-shop-addr').value,
                 phone: document.getElementById('adm-shop-phone').value,
                 hours: document.getElementById('adm-shop-hours').value,
@@ -2075,7 +2328,7 @@
             };
 
             rtdb.ref('resgate_shops/' + newShop.id).set(newShop).then(() => {
-                alert("✅ Oficina cadastrada com sucesso e publicada no mapa!");
+                alert("✅ Estabelecimento cadastrado com sucesso e publicado no mapa!");
                 document.getElementById('adm-shop-name').value = '';
                 document.getElementById('adm-shop-addr').value = '';
                 document.getElementById('adm-shop-phone').value = '';
@@ -2153,7 +2406,7 @@
             if(!selectedAccountToEditKey) return;
             if(confirm("Tem certeza que deseja excluir este registro/log do sistema?")) {
                 rtdb.ref(selectedAccountToEditKey).remove().then(() => {
-                    alert("🗑️ Log excluído com sucesso!");
+                    alert("🗑️ Log excluido com sucesso!");
                     closeAccountDetailModal();
                     openLoggedUsersModal();
                 });
@@ -2188,7 +2441,7 @@
             if(watchPosId) navigator.geolocation.clearWatch(watchPosId);
             currentUser = null;
             goToWelcome();
-            alert("👋 Você saiu da conta. Seus dados ficaram salvos no sistema para próximo acesso rápido!");
+            alert("👋 Voce saiu da conta. Seus dados ficaram salvos no sistema para proximo acesso rapido!");
         }
 
         function logoutCurrentRole() {
@@ -2213,7 +2466,7 @@
             if (!mapClient) {
                 mapClient = L.map('map-client').setView([clientLat, clientLng], 13);
                 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(mapClient);
-                L.marker([clientLat, clientLng]).addTo(mapClient).bindPopup("Sua Localização GPS").openPopup();
+                L.marker([clientLat, clientLng]).addTo(mapClient).bindPopup("Sua Localizacao GPS").openPopup();
             } else {
                 setTimeout(() => mapClient.invalidateSize(), 150);
             }
@@ -2234,10 +2487,61 @@
             if (!mapMechanic) {
                 mapMechanic = L.map('map-mechanic').setView([lat, lng], 14);
                 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(mapMechanic);
-                L.marker([lat, lng]).addTo(mapMechanic).bindPopup("Sua Localização (Oficina)").openPopup();
+                mechSelfMarker = L.marker([lat, lng]).addTo(mapMechanic).bindPopup("Sua Localizacao (Oficina)").openPopup();
             } else {
                 mapMechanic.setView([lat, lng], 14);
+                if (mechSelfMarker) mechSelfMarker.setLatLng([lat, lng]);
                 setTimeout(() => mapMechanic.invalidateSize(), 150);
+            }
+            syncMechanicMapMarkers();
+        }
+
+        function syncMechanicMapMarkers() {
+            if (!mapMechanic) return;
+
+            mechRedOrderMarkers.forEach(m => mapMechanic.removeLayer(m));
+            mechRedOrderMarkers = [];
+
+            mechShopMarkers.forEach(m => mapMechanic.removeLayer(m));
+            mechShopMarkers = [];
+
+            var activeSosCoords = [];
+
+            cachedAllOrders.forEach((o) => {
+                if (o.status && o.status !== 'completed' && o.status !== 'cancelled' && o.lat && o.lng) {
+                    var oLat = parseFloat(o.lat);
+                    var oLng = parseFloat(o.lng);
+                    if (!isNaN(oLat) && !isNaN(oLng)) {
+                        var redMarker = L.marker([oLat, oLng], { icon: createColoredPinIcon('#dc2626', true) }).addTo(mapMechanic);
+                        redMarker.bindPopup(`<b>🔴 Chamado SOS: ${o.problem || 'Socorro'}</b><br>Cliente: ${o.clientName || 'Cliente'}<br>Ref: ${o.reference || '--'}`);
+                        mechRedOrderMarkers.push(redMarker);
+                        activeSosCoords.push([oLat, oLng]);
+                    }
+                }
+            });
+
+            Object.keys(cachedAdminShops).forEach((shopId) => {
+                var s = cachedAdminShops[shopId];
+                if (s && s.lat && s.lng) {
+                    var sLat = parseFloat(s.lat);
+                    var sLng = parseFloat(s.lng);
+                    if (!isNaN(sLat) && !isNaN(sLng)) {
+                        var segColor = getSegmentColor(s.type || s.segment);
+                        var shopPin = L.marker([sLat, sLng], { icon: createColoredPinIcon(segColor, false) }).addTo(mapMechanic);
+                        shopPin.bindPopup(`<b>${s.name}</b><br>${s.type || 'Ponto'} • ${s.availability || s.hours || '24h'}<br>📞 ${s.phone || '--'}`);
+                        mechShopMarkers.push(shopPin);
+                    }
+                }
+            });
+
+            var statusTextEl = document.getElementById('mech-map-status-text');
+            if (activeSosCoords.length > 0) {
+                mapMechanic.setView(activeSosCoords[0], 14);
+                if (statusTextEl) {
+                    statusTextEl.innerHTML = `🔴 <b>${activeSosCoords.length} chamado(s) ativo(s)</b> marcado(s) com bolinha vermelha no mapa!`;
+                }
+            } else if (statusTextEl) {
+                statusTextEl.innerText = "Fique Online para receber solicitacoes proximas via GPS. Chamados aparecem com bolinha vermelha no mapa.";
             }
         }
 
@@ -2248,7 +2552,7 @@
                     clientLng = pos.coords.longitude;
                     if (mapClient) mapClient.setView([clientLat, clientLng], 13);
                     loadClientShopsOnMap();
-                    alert("🔄 GPS e lista de oficinas próximas atualizados!");
+                    alert("🔄 GPS e lista de oficinas proximas atualizados!");
                 }, function() {
                     loadClientShopsOnMap();
                 });
@@ -2266,6 +2570,7 @@
                 shopMarkers.forEach(m => { if(mapClient) mapClient.removeLayer(m); });
                 shopMarkers = [];
                 cachedClientProvidersById = {};
+                cachedAdminShops = {};
 
                 var combinedProviders = [];
 
@@ -2274,6 +2579,7 @@
                         var s = child.val();
                         var pId = s.id || child.key;
                         s.id = pId;
+                        cachedAdminShops[pId] = s;
                         s._distanceKm = calculateDistanceKm(clientLat, clientLng, s.lat, s.lng);
                         s._isOnlineMech = false;
                         cachedClientProvidersById[pId] = s;
@@ -2295,17 +2601,19 @@
                     });
                 }
 
+                syncMechanicMapMarkers();
+
                 combinedProviders.sort((a, b) => a._distanceKm - b._distanceKm);
 
                 if (combinedProviders.length > 0) {
                     var closest = combinedProviders[0];
                     nearestProviderData = {
-                        name: closest.name || "Oficina Próxima",
+                        name: closest.name || "Oficina Proxima",
                         distanceKm: closest._distanceKm,
                         pricePerKm: parseFloat(closest.pricePerKm || 3.50)
                     };
                     document.getElementById('nearest-provider-banner').innerHTML = `
-                        <span><i class="fa-solid fa-location-crosshairs"></i> <b>Mais próximo:</b> ${nearestProviderData.name}</span>
+                        <span><i class="fa-solid fa-location-crosshairs"></i> <b>Mais proximo:</b> ${nearestProviderData.name}</span>
                         <span id="nearest-km-badge" style="background:rgba(255,255,255,0.25); padding:3px 10px; border-radius:50px; font-weight:bold;">${nearestProviderData.distanceKm} km</span>
                     `;
                 } else {
@@ -2319,32 +2627,32 @@
                 var html = '';
                 combinedProviders.forEach((p, idx) => {
                     var isMech = p._isOnlineMech;
-                    var pinColor = isMech ? '#16a34a' : '#ff9800';
-                    var customIcon = L.divIcon({
-                        className: 'custom-pin',
-                        html: `<div style="background-color: ${pinColor}; width: 18px; height: 18px; border-radius: 50%; border: 2px solid white; box-shadow: 0 0 5px rgba(0,0,0,0.5);"></div>`,
-                        iconSize: [18, 18],
-                        iconAnchor: [9, 9]
-                    });
+                    var pinColor = isMech ? '#16a34a' : getSegmentColor(p.type || p.segment);
+                    var segTagText = isMech ? 'Prestador Online' : getSegmentLabel(p.type || p.segment);
+                    var availText = p.availability || p.hours || (isMech ? 'Online Agora' : '24 Horas');
 
                     if(mapClient && p.lat && p.lng) {
-                        var marker = L.marker([p.lat, p.lng], { icon: customIcon }).addTo(mapClient);
-                        marker.bindPopup(`<b>${p.name}</b> (${p._distanceKm} km)<br>${p.specialty || p.type}`);
+                        var marker = L.marker([p.lat, p.lng], { icon: createColoredPinIcon(pinColor, false) }).addTo(mapClient);
+                        marker.bindPopup(`<b>${p.name}</b> (${p._distanceKm} km)<br>${segTagText} • ${availText}`);
                         shopMarkers.push(marker);
                     }
 
-                    var badgeTag = idx === 0 ? `<span style="background:#16a34a; color:#fff; font-size:9px; padding:2px 6px; border-radius:20px; margin-left:4px;">MAIS PRÓXIMO</span>` : '';
+                    var badgeTag = idx === 0 ? `<span style="background:#16a34a; color:#fff; font-size:9px; padding:2px 6px; border-radius:20px; margin-left:4px;">MAIS PROXIMO</span>` : '';
 
-                    html += `<div onclick="openShopDetailsById('${p.id}')" style="background:rgba(255,255,255,0.82); border-left:4px solid ${pinColor}; padding:9px; border-radius:14px; margin-bottom:6px; font-size:12px; cursor:pointer; color:#111;">
-                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                    html += `<div onclick="openShopDetailsById('${p.id}')" style="background:rgba(255,255,255,0.86); border-left:4px solid ${pinColor}; padding:9px; border-radius:14px; margin-bottom:6px; font-size:12px; cursor:pointer; color:#111;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
                             <b><i class="fa-solid ${isMech ? 'fa-wrench' : 'fa-store'}" style="color:${pinColor};"></i> ${p.name} ${badgeTag}</b>
                             <span style="font-size:11px; color:${pinColor}; font-weight:bold;">${p._distanceKm} km <i class="fa-solid fa-chevron-right"></i></span>
                         </div>
-                        <div style="margin-top:4px; color:#333;">📍 ${p.address || 'Região'} | 📞 ${p.nightPhone || p.phone}</div>
+                        <div style="margin-top:3px;">
+                            <span style="background:${pinColor}; color:#fff; font-size:10px; padding:1px 7px; border-radius:20px; font-weight:bold;">${segTagText}</span>
+                            <span style="font-size:11px; color:#15803d; font-weight:bold; margin-left:4px;">• ${availText}</span>
+                        </div>
+                        <div style="margin-top:4px; color:#333;">📍 ${p.address || 'Regiao'} | 📞 ${p.nightPhone || p.phone}</div>
                     </div>`;
                 });
 
-                listContainer.innerHTML = html || '<p style="font-size:12px; color:#111;">Nenhuma oficina próxima encontrada.</p>';
+                listContainer.innerHTML = html || '<p style="font-size:12px; color:#111;">Nenhuma oficina proxima encontrada.</p>';
             }
 
             subscribeRtdb('client_shops_map', 'resgate_shops', (snap) => {
@@ -2368,12 +2676,13 @@
             document.getElementById('shop-modal-img').src = shop.img || shop.shopPhoto || shop.winchVehiclePhoto || 'https://images.unsplash.com/photo-1580273916550-e323be2ae537';
             
             var infoHtml = `
-                <p><b>Distância até você:</b> ${shop._distanceKm || '--'} km</p>
-                <p><b>Tipo:</b> ${shop.type || shop.specialty || 'Oficina Mecânica'}</p>
-                <p><b>Endereço:</b> ${shop.address || 'Itaquaquecetuba - SP'}</p>
-                <p><b>Telefone / WhatsApp:</b> ${shop.phone || shop.nightPhone || 'Disponível'}</p>
-                <p><b>Horário:</b> ${shop.hours || '24 Horas'}</p>
-                <p><b>Valores Negociáveis:</b> ${shop.negotiable ? 'Sim 🤝' : 'Tabela Fixa'}</p>
+                <p><b>Distancia ate voce:</b> ${shop._distanceKm || '--'} km</p>
+                <p><b>Segmento / Tipo:</b> ${shop.type || shop.specialty || 'Oficina Mecanica'}</p>
+                <p><b>Disponibilidade:</b> ${shop.availability || shop.hours || '24 Horas'}</p>
+                <p><b>Endereco:</b> ${shop.address || 'Itaquaquecetuba - SP'}</p>
+                <p><b>Telefone / WhatsApp:</b> ${shop.phone || shop.nightPhone || 'Disponivel'}</p>
+                <p><b>Horario:</b> ${shop.hours || shop.availability || '24 Horas'}</p>
+                <p><b>Valores Negociaveis:</b> ${shop.negotiable ? 'Sim 🤝' : 'Tabela Fixa'}</p>
             `;
             document.getElementById('shop-modal-info').innerHTML = infoHtml;
             
@@ -2386,7 +2695,7 @@
                         revHtml += `<div style="border-bottom:1px solid #eee; margin-bottom:4px; padding-bottom:4px;">⭐ ${rev.rating}/5 - "${rev.comment}" <span style="color:#555; font-size:10px;">(${rev.from})</span></div>`;
                     });
                 } else {
-                    revHtml = 'Nenhuma avaliação registrada ainda.';
+                    revHtml = 'Nenhuma avaliacao registrada ainda.';
                 }
                 document.getElementById('shop-modal-reviews-list').innerHTML = revHtml;
             });
@@ -2461,7 +2770,7 @@
                 suggestedChange: suggestedChange.toFixed(2),
                 onlineChangeSent: 0,
                 trocoDetails: trocoInfo,
-                reference: document.getElementById('reference').value || 'Não informada',
+                reference: document.getElementById('reference').value || 'Nao informada',
                 distanceKm: autoKm.toFixed(1),
                 clientTotal: autoTotal.toFixed(2),
                 mechPay: autoMechGain.toFixed(2),
@@ -2479,7 +2788,7 @@
                 document.getElementById('display-client-pin').innerText = pin;
                 listenChatMessages(orderId, 'client-chat-messages');
                 trackMechanicOnClientMap(orderId);
-                alert("✅ Socorro solicitado! Procurando prestador mais próximo...");
+                alert("✅ Socorro solicitado! Procurando prestador mais proximo...");
             });
         }
 
@@ -2532,7 +2841,7 @@
                     if(o.mechanicLat && o.mechanicLng && mapClient) {
                         var mechPos = [o.mechanicLat, o.mechanicLng];
                         if(!mechLiveMarker) {
-                            mechLiveMarker = L.marker(mechPos).addTo(mapClient).bindPopup("<b>Mecânico a caminho!</b>").openPopup();
+                            mechLiveMarker = L.marker(mechPos).addTo(mapClient).bindPopup("<b>Mecanico a caminho!</b>").openPopup();
                         } else {
                             mechLiveMarker.setLatLng(mechPos);
                         }
@@ -2563,7 +2872,7 @@
             }).then(() => {
                 document.getElementById('modal-client-rate-mech').classList.remove('active');
                 document.getElementById('client-rate-mech-comment').value = '';
-                alert("⭐ Obrigado! Sua avaliação foi registrada com sucesso.");
+                alert("⭐ Obrigado! Sua avaliacao foi registrada com sucesso.");
             });
         }
 
@@ -2637,7 +2946,7 @@
 
         function toggleStatus() {
             if(!currentMechanic || !currentMechanic.isVerified || !currentMechanic.shopPhoto || !currentMechanic.photoConfirmed) {
-                alert("⚠️ Você precisa enviar e confirmar uma foto bonita e iluminada da oficina, moto ou guincho e salvar seus dados para ficar online e aceitar chamados.");
+                alert("⚠️ Voce precisa enviar e confirmar uma foto bonita e iluminada da oficina, moto ou guincho e salvar seus dados para ficar online e aceitar chamados.");
                 return;
             }
 
@@ -2649,12 +2958,12 @@
                 btn.className = 'status-btn online'; btn.innerText = 'Online'; text.innerText = 'ONLINE'; text.style.color = '#16a34a';
                 rtdb.ref('resgate_mechanics/' + currentMechanic.id).update({ online: true });
                 startTransmittingMechanicLocation();
-                alert("🟢 Você está online e visível no mapa!");
+                alert("🟢 Voce esta online e visivel no mapa!");
             } else {
                 btn.className = 'status-btn'; btn.innerText = 'Ficar Online'; text.innerText = 'OFFLINE'; text.style.color = '#64748b';
                 rtdb.ref('resgate_mechanics/' + currentMechanic.id).update({ online: false });
                 if(watchPosId) navigator.geolocation.clearWatch(watchPosId);
-                alert("🔴 Você está offline.");
+                alert("🔴 Voce esta offline.");
             }
         }
 
@@ -2667,6 +2976,7 @@
                         currentMechanic.lat = lat;
                         currentMechanic.lng = lng;
                         rtdb.ref('resgate_mechanics/' + currentMechanic.id).update({ lat: lat, lng: lng });
+                        if(mechSelfMarker && mapMechanic) mechSelfMarker.setLatLng([lat, lng]);
                         if(activeOrderId) {
                             rtdb.ref('resgate_orders/' + activeOrderId).update({ mechanicLat: lat, mechanicLng: lng });
                         }
@@ -2686,9 +2996,10 @@
                 }
                 cachedAllOrders = allOrders;
                 renderMechanicCompletedOrders();
+                syncMechanicMapMarkers();
 
                 if(!snap.exists()) {
-                    if(container) container.innerHTML = '<p style="font-size:12px; text-align:center; color:#111;">Nenhum chamado disponível.</p>';
+                    if(container) container.innerHTML = '<p style="font-size:12px; text-align:center; color:#111;">Nenhum chamado disponivel.</p>';
                     return;
                 }
 
@@ -2725,14 +3036,14 @@
                     } else if(d.status === 'in_custody') {
                         var canAccept = currentMechanic && currentMechanic.isVerified && currentMechanic.shopPhoto && currentMechanic.photoConfirmed;
                         html += `
-                            <div class="order-card">
+                            <div class="order-card" style="border-left: 5px solid #dc2626;">
                                 <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">
                                     <img src="${d.clientSelfie || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb'}" style="width:36px; height:36px; border-radius:50%; object-fit:cover;">
-                                    <div><b>🚨 ${d.problem} (${realDist} km)</b><br><span style="font-size:12px;">Cliente: ${d.clientName} | Pagamento: <b>${payLabel}</b></span></div>
+                                    <div><b>🔴 ${d.problem} (${realDist} km)</b><br><span style="font-size:12px;">Cliente: ${d.clientName} | Pagamento: <b>${payLabel}</b></span></div>
                                 </div>
                                 ${canAccept ? 
                                     `<button class="btn-primary" style="background: rgba(22, 163, 74, 0.85); margin-top:6px;" onclick="acceptOrder('${d.id}', ${d.lat}, ${d.lng})"><i class="fa-solid fa-check"></i> Aceitar Chamado</button>` :
-                                    `<p style="color:#dc2626; font-size:11px; font-weight:bold; margin-top:6px;">🔒 Confirmação pendente: Envie e confirme uma foto bonita e iluminada da oficina, moto ou guincho para aceitar chamados.</p>`
+                                    `<p style="color:#dc2626; font-size:11px; font-weight:bold; margin-top:6px;">🔒 Confirmacao pendente: Envie e confirme uma foto bonita e iluminada da oficina, moto ou guincho para aceitar chamados.</p>`
                                 }
                             </div>
                         `;
@@ -2766,7 +3077,7 @@
                 platformFee: finalFee.toFixed(2)
             });
             activeOrderId = orderId;
-            alert(`✅ Chamado aceito! Distância: ${exactDist} km | Valor total calculado: ${formatBRL(finalClientTotal)}`);
+            alert(`✅ Chamado aceito! Distancia: ${exactDist} km | Valor total calculado: ${formatBRL(finalClientTotal)}`);
         }
 
         var closingOrderId = null;
@@ -2790,7 +3101,7 @@
                 cashDetailsLine.style.display = 'block';
                 var givenFloat = parseFloat(cashGivenVal || 0);
                 var sugFloat = parseFloat(suggestedChangeVal || 0);
-                cashDetailsLine.innerHTML = `<b>Detalhe Dinheiro:</b> ${trocoInfo || 'Sem observação'}${givenFloat > 0 ? ` | Entregue: ${formatBRL(givenFloat)}` : ''}`;
+                cashDetailsLine.innerHTML = `<b>Detalhe Dinheiro:</b> ${trocoInfo || 'Sem observacao'}${givenFloat > 0 ? ` | Entregue: ${formatBRL(givenFloat)}` : ''}`;
                 changeInput.value = sugFloat > 0 ? sugFloat.toFixed(2) : "0.00";
                 updateCashChangePreview();
             } else {
@@ -2813,9 +3124,9 @@
             var changeAmt = parseFloat(document.getElementById('mechanic-online-change-input').value || 0);
             var impactEl = document.getElementById('cash-change-balance-impact');
             if (changeAmt > 0) {
-                impactEl.innerText = `Será enviado ${formatBRL(changeAmt)} como troco online ao cliente e debitado do seu saldo (podendo deixar seu saldo negativo).`;
+                impactEl.innerText = `Sera enviado ${formatBRL(changeAmt)} como troco online ao cliente e debitado do seu saldo (podendo deixar seu saldo negativo).`;
             } else {
-                impactEl.innerText = `Nenhum troco online será debitado (troco zerado ou entregue diretamente em espécie).`;
+                impactEl.innerText = `Nenhum troco online sera debitado (troco zerado ou entregue diretamente em especie).`;
             }
         }
 
@@ -2831,7 +3142,7 @@
                 var order = snap.val();
                 if(!order) return;
                 if(pinInput !== order.clientPin) {
-                    alert("❌ PIN incorreto! Peça o código de 4 dígitos na tela do cliente.");
+                    alert("❌ PIN incorreto! Peca o codigo de 4 digitos na tela do cliente.");
                     return;
                 }
 
@@ -2861,7 +3172,7 @@
                             document.getElementById('input-closing-pin').value = '';
                             closeClosingModal();
                             activeOrderId = null;
-                            var msg = "✅ Serviço Concluído com Sucesso!";
+                            var msg = "✅ Servico Concluido com Sucesso!";
                             if (onlineChangeToSend > 0) {
                                 msg += `\n💸 Troco online de ${formatBRL(onlineChangeToSend)} enviado ao cliente e debitado do seu saldo.`;
                             }
