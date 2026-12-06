@@ -1773,6 +1773,7 @@
         }
 
         window.onload = function() {
+            requestSystemNotificationPermission();
             var savedUser = localStorage.getItem('resgate_user');
             if(savedUser) {
                 currentUser = JSON.parse(savedUser);
@@ -3224,7 +3225,7 @@
                 btn.className = 'status-btn online'; btn.innerText = 'Online'; text.innerText = 'ONLINE'; text.style.color = '#16a34a';
                 rtdb.ref('resgate_mechanics/' + currentMechanic.id).update({ online: true, lastHeartbeat: Date.now() });
                 startTransmittingMechanicLocation();
-                alert("🟢 Voce esta online! Notificacoes e alerta sonoro ativados mesmo se sair do app.");
+                alert("🟢 Voce esta online! Notificacoes e alerta sonoro ativados.");
             } else {
                 disableKeepAppActive();
                 btn.className = 'status-btn'; btn.innerText = 'Ficar Online'; text.innerText = 'OFFLINE'; text.style.color = '#64748b';
