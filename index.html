@@ -33,6 +33,76 @@
             flex-direction: column; 
             position: relative; 
         }
+
+        /* TOAST TRANSPARENTE SUMINDO */
+        .glass-toast {
+            position: fixed;
+            top: 76px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-8px);
+            background: rgba(15, 23, 42, 0.56);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            padding: 9px 18px;
+            border-radius: 50px;
+            font-size: 12px;
+            font-weight: bold;
+            z-index: 10001;
+            pointer-events: none;
+            opacity: 0;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+            transition: opacity 0.45s ease, transform 0.45s ease;
+            max-width: 90%;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .glass-toast.show {
+            opacity: 0.92;
+            transform: translateX(-50%) translateY(0);
+        }
+        .glass-toast.fading {
+            opacity: 0;
+            transform: translateX(-50%) translateY(-10px);
+        }
+
+        /* BARRA DE 1 LINHA APÓS CONFIRMAÇÃO */
+        .compact-confirmed-bar {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.52);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.65);
+            border-radius: 50px;
+            padding: 7px 12px;
+            margin-top: 6px;
+            font-size: 11px;
+            color: #111;
+        }
+        .compact-confirmed-text {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            flex: 1;
+            font-weight: bold;
+        }
+        .compact-expand-btn {
+            background: rgba(2, 136, 209, 0.85);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.65);
+            border-radius: 50px;
+            padding: 4px 10px;
+            font-size: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            white-space: nowrap;
+        }
         
         header { background: rgba(255, 152, 0, 0.72); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); color: #fff; padding: 15px 20px; text-align: center; position: relative; box-shadow: 0 4px 15px rgba(0,0,0,0.4); border-bottom: 1px solid rgba(255,255,255,0.35); border-bottom-left-radius: 22px; border-bottom-right-radius: 22px; }
         .header-brand-row { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
@@ -51,7 +121,7 @@
         .card-mech h2 { color: #1e3a8a; }
         
         label { display: block; font-size: 12px; margin-top: 10px; margin-bottom: 4px; color: #111; font-weight: bold; text-shadow: 0 1px 1px rgba(255,255,255,0.8); }
-        input[type="text"], input[type="tel"], input[type="password"], input[type="number"], select, textarea { width: 100%; padding: 10px 14px; border: 1px solid rgba(255,255,255,0.85); border-radius: 16px; font-size: 13px; background-color: rgba(255, 255, 255, 0.78); color: #111; backdrop-filter: blur(6px); }
+        input[type="text"], input[type="tel"], input[type="email"], input[type="password"], input[type="number"], select, textarea { width: 100%; padding: 10px 14px; border: 1px solid rgba(255,255,255,0.85); border-radius: 16px; font-size: 13px; background-color: rgba(255, 255, 255, 0.78); color: #111; backdrop-filter: blur(6px); }
         textarea { resize: vertical; height: 60px; }
 
         .map-box { width: 100%; height: 220px; border-radius: 16px; margin-bottom: 12px; border: 1px solid rgba(255,255,255,0.6); position: relative; overflow: hidden; }
@@ -172,6 +242,8 @@
 </head>
 <body>
 
+    <div id="glass-toast" class="glass-toast" aria-live="polite"></div>
+
     <div class="app-container">
         <header>
             <button class="admin-corner-btn" onclick="openAdminLoginModal()" title="Painel Admin"><i class="fa-solid fa-lock"></i></button>
@@ -191,31 +263,54 @@
             <div id="screen-welcome" class="screen active">
                 <div class="welcome-container">
                     <h2 class="welcome-title">Bem-vindo ao Resgate 24 Horas</h2>
-                    <p class="welcome-subtitle">Selecione seu perfil para conectar instantaneamente com o Google e GPS:</p>
+                    <p class="welcome-subtitle">Selecione seu perfil para conectar com sua conta Gmail e GPS:</p>
 
-                    <button class="role-card-btn btn-google" onclick="quickDirectLogin('client')">
+                    <button class="role-card-btn btn-google" onclick="openGmailLoginModal('client')">
                         <i class="fa-brands fa-google"></i>
                         <div>
-                            <h3>Entrar como Cliente (Google)</h3>
-                            <p>Acesso rapido com geolocalizacao e chat.</p>
+                            <h3>Entrar como Cliente (Gmail)</h3>
+                            <p>Login com sua conta Gmail e localizacao GPS.</p>
                         </div>
                     </button>
 
-                    <button class="role-card-btn btn-google" onclick="quickDirectLogin('mechanic')">
+                    <button class="role-card-btn btn-google" onclick="openGmailLoginModal('mechanic')">
                         <i class="fa-solid fa-wrench"></i>
                         <div>
-                            <h3>Entrar como Mecanico (Google)</h3>
-                            <p>Acesso rapido a oficina e painel de chamados.</p>
+                            <h3>Entrar como Mecanico (Gmail)</h3>
+                            <p>Login com sua conta Gmail, oficina e chamados.</p>
                         </div>
                     </button>
 
-                    <button class="role-card-btn btn-google" onclick="openWinchPreCheckModal()">
+                    <button class="role-card-btn btn-google" onclick="openGmailLoginModal('winch')">
                         <i class="fa-solid fa-truck-ramp-box"></i>
                         <div>
-                            <h3>Entrar como Guincho (Google)</h3>
-                            <p>Envie foto do guincho e documento antes de entrar.</p>
+                            <h3>Entrar como Guincho (Gmail)</h3>
+                            <p>Login Gmail + foto do guincho e documento.</p>
                         </div>
                     </button>
+                </div>
+            </div>
+
+            <!-- MODAL LOGIN ORIGINAL COM GMAIL -->
+            <div id="modal-gmail-login" class="modal-overlay">
+                <div class="modal-content">
+                    <div class="modal-title" style="color:#1d4ed8;"><i class="fa-brands fa-google"></i> Entrar com Conta Gmail</div>
+                    <p id="gmail-modal-role-subtitle" style="font-size: 12px; color: #333; text-align: center; margin-bottom: 10px;">
+                        Informe seu e-mail Gmail para entrar e manter sua sessao salva mesmo ao atualizar o app.
+                    </p>
+
+                    <label>Seu E-mail Gmail:</label>
+                    <input type="email" id="gmail-login-email-input" placeholder="seu.nome@gmail.com">
+
+                    <label>Nome para Exibicao (Opcional):</label>
+                    <input type="text" id="gmail-login-name-input" placeholder="Ex: Joao Silva">
+
+                    <div id="gmail-saved-accounts-box" style="margin-top: 8px;"></div>
+
+                    <div style="display:flex; gap:8px; margin-top:14px;">
+                        <button type="button" class="btn-primary" style="background: rgba(100, 116, 139, 0.85); margin-top:0; flex:1;" onclick="closeGmailLoginModal()">Cancelar</button>
+                        <button type="button" class="btn-primary" style="background: rgba(37, 99, 235, 0.92); margin-top:0; flex:1;" onclick="submitGmailLogin()"><i class="fa-brands fa-google"></i> Continuar com Gmail</button>
+                    </div>
                 </div>
             </div>
 
@@ -523,11 +618,19 @@
                             <span><i class="fa-solid fa-user-pen"></i> Meus Dados & Selfie (Cliente)</span>
                             <button type="button" id="toggle-client-profile-btn" onclick="toggleClientProfileEdit()" style="background: rgba(2, 136, 209, 0.75); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.7); color:#fff; padding:5px 12px; border-radius:50px; font-size:11px; cursor:pointer; display:none;"><i class="fa-solid fa-pen"></i> Editar Dados</button>
                         </h2>
+
+                        <div id="client-profile-compact-line" class="compact-confirmed-bar">
+                            <span class="compact-confirmed-text" id="client-compact-summary">✅ Dados confirmados</span>
+                            <button type="button" class="compact-expand-btn" onclick="toggleClientProfileEdit()">Abrir</button>
+                        </div>
                         
                         <div id="client-profile-form-body">
-                            <label>Seu Nome (Google Auth):</label>
+                            <label>Seu Nome (Gmail):</label>
                             <input type="text" id="client-profile-name" placeholder="Digite seu nome..." oninput="checkSavedClientProfiles(this.value)">
                             <div id="saved-client-match-box"></div>
+
+                            <label>Seu E-mail Gmail:</label>
+                            <input type="email" id="client-profile-email" placeholder="seu.nome@gmail.com">
 
                             <label>Seu WhatsApp / Telefone:</label>
                             <input type="tel" id="client-profile-phone" placeholder="Ex: 11999998888" oninput="checkSavedClientProfiles(this.value)">
@@ -739,13 +842,21 @@
                             <button type="button" id="toggle-profile-view-btn" onclick="toggleMechProfileEdit()" style="background: rgba(2, 136, 209, 0.78); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.7); color:#fff; padding:5px 12px; border-radius:50px; font-size:11px; cursor:pointer; display:none;"><i class="fa-solid fa-pen"></i> Editar Dados</button>
                         </h2>
 
+                        <div id="mech-profile-compact-line" class="compact-confirmed-bar">
+                            <span class="compact-confirmed-text" id="mech-compact-summary">✅ Dados & foto confirmados</span>
+                            <button type="button" class="compact-expand-btn" onclick="toggleMechProfileEdit()">Abrir</button>
+                        </div>
+
                         <div id="mech-photo-trust-alert" class="photo-trust-alert">
                             📸 <b>Atencao Profissionais (Mecanicos, Motos e Guinchos):</b> E obrigatorio enviar uma foto <b>bonita e bem iluminada</b> da sua <b>oficina, moto ou guincho</b> para que o cliente reconheca quem esta indo atender e sinta <b>seguranca total</b> no socorro. Apos confirmar os dados e a foto, este aviso sai da tela.
                         </div>
                         
                         <div id="mech-profile-form-body">
-                            <label>Nome do Responsavel / Oficina (Google Auth):</label>
+                            <label>Nome do Responsavel / Oficina (Gmail):</label>
                             <input type="text" id="edit-mech-name" placeholder="Ex: Oficina Mecanica 24h">
+
+                            <label>E-mail Gmail Vinculado:</label>
+                            <input type="email" id="edit-mech-email" placeholder="oficina@gmail.com">
 
                             <label>Foto Bonita e Bem Iluminada da Oficina, Moto ou Guincho:</label>
                             <p style="font-size: 11px; color: #1e3a8a; margin-bottom: 4px;">Mostre claramente a fachada da oficina, a moto de socorro ou o veiculo guincho.</p>
@@ -1049,6 +1160,9 @@
         var wakeLockSentinel = null;
         var heartbeatIntervalId = null;
         var audioCtx = null;
+        var pendingGmailRole = 'client';
+        var toastTimeoutId = null;
+        var toastFadeTimeoutId = null;
 
         var winchPrecheckVehiclePhoto = "";
         var winchPrecheckDocPhoto = "";
@@ -1066,6 +1180,202 @@
         var SUPPORT_PHONE = "5519998034841";
         var currentPixCopyPaste = "";
         var completedOrderForReview = null;
+
+        function showTransparentToast(message) {
+            var toast = document.getElementById('glass-toast');
+            if (!toast) return;
+            if (toastTimeoutId) clearTimeout(toastTimeoutId);
+            if (toastFadeTimeoutId) clearTimeout(toastFadeTimeoutId);
+
+            toast.innerText = message;
+            toast.classList.remove('fading');
+            toast.classList.add('show');
+
+            toastTimeoutId = setTimeout(function() {
+                toast.classList.add('fading');
+                toastFadeTimeoutId = setTimeout(function() {
+                    toast.classList.remove('show');
+                    toast.classList.remove('fading');
+                }, 480);
+            }, 1700);
+        }
+
+        function persistActiveSession(roleName) {
+            if (!roleName || roleName === 'welcome') {
+                localStorage.removeItem('resgate_active_session');
+                return;
+            }
+            var sessionObj = {
+                role: roleName,
+                userId: currentUser ? currentUser.id : null,
+                mechanicId: currentMechanic ? currentMechanic.id : null,
+                online: Boolean(isOnline),
+                lat: clientLat,
+                lng: clientLng,
+                updatedAt: Date.now()
+            };
+            localStorage.setItem('resgate_active_session', JSON.stringify(sessionObj));
+        }
+
+        function syncClientCompactBar() {
+            var compactLine = document.getElementById('client-profile-compact-line');
+            var formBody = document.getElementById('client-profile-form-body');
+            var editBtn = document.getElementById('toggle-client-profile-btn');
+            var summaryEl = document.getElementById('client-compact-summary');
+            if (!compactLine || !formBody || !editBtn || !summaryEl) return;
+
+            var hasSaved = Boolean(currentUser && (currentUser.savedConfirmed || currentUser.name));
+            if (!hasSaved) {
+                compactLine.style.display = 'none';
+                formBody.style.display = 'block';
+                editBtn.style.display = 'none';
+                return;
+            }
+
+            var labelName = currentUser.name || 'Cliente';
+            var labelEmail = currentUser.email ? ` (${currentUser.email})` : '';
+            summaryEl.innerText = `✅ ${labelName}${labelEmail}`;
+
+            if (currentUser.collapsedAfterSave !== false) {
+                formBody.style.display = 'none';
+                compactLine.style.display = 'flex';
+                editBtn.style.display = 'none';
+            } else {
+                formBody.style.display = 'block';
+                compactLine.style.display = 'none';
+                editBtn.style.display = 'inline-block';
+            }
+        }
+
+        function syncMechCompactBar() {
+            var compactLine = document.getElementById('mech-profile-compact-line');
+            var formBody = document.getElementById('mech-profile-form-body');
+            var editBtn = document.getElementById('toggle-profile-view-btn');
+            var summaryEl = document.getElementById('mech-compact-summary');
+            if (!compactLine || !formBody || !editBtn || !summaryEl) return;
+
+            var isConfirmed = Boolean(currentMechanic && currentMechanic.isVerified && currentMechanic.photoConfirmed && currentMechanic.shopPhoto);
+            if (!isConfirmed) {
+                compactLine.style.display = 'none';
+                formBody.style.display = 'block';
+                editBtn.style.display = 'none';
+                return;
+            }
+
+            summaryEl.innerText = `✅ ${currentMechanic.name || 'Oficina'} • R$ ${currentMechanic.pricePerKm || '3.00'}/km`;
+
+            if (currentMechanic.collapsedAfterSave !== false) {
+                formBody.style.display = 'none';
+                compactLine.style.display = 'flex';
+                editBtn.style.display = 'none';
+            } else {
+                formBody.style.display = 'block';
+                compactLine.style.display = 'none';
+                editBtn.style.display = 'inline-block';
+            }
+        }
+
+        function openGmailLoginModal(roleName) {
+            pendingGmailRole = roleName || 'client';
+            var subEl = document.getElementById('gmail-modal-role-subtitle');
+            var rolePt = pendingGmailRole === 'winch' ? 'Guincho' : (pendingGmailRole === 'mechanic' ? 'Mecanico' : 'Cliente');
+            if (subEl) {
+                subEl.innerText = `Acesso como ${rolePt}: digite seu e-mail Gmail ou escolha uma conta Gmail salva.`;
+            }
+
+            var savedEmail = '';
+            var savedName = '';
+            if (pendingGmailRole === 'client' && currentUser) {
+                savedEmail = currentUser.email || '';
+                savedName = currentUser.name || '';
+            } else if ((pendingGmailRole === 'mechanic' || pendingGmailRole === 'winch') && currentMechanic) {
+                savedEmail = currentMechanic.email || '';
+                savedName = currentMechanic.name || '';
+            }
+
+            document.getElementById('gmail-login-email-input').value = savedEmail;
+            document.getElementById('gmail-login-name-input').value = savedName;
+
+            var savedBox = document.getElementById('gmail-saved-accounts-box');
+            var history = JSON.parse(localStorage.getItem('resgate_saved_gmail_accounts') || '[]');
+            if (history.length > 0 && savedBox) {
+                var html = '<label style="margin-top:8px;">Contas Gmail Salvas:</label>';
+                history.slice(-3).reverse().forEach((acc) => {
+                    var safeAcc = encodeURIComponent(JSON.stringify(acc));
+                    html += `<div class="saved-account-pill" onclick="selectSavedGmailAccount('${safeAcc}')">
+                        <div><b>${acc.name || acc.email}</b><br><span style="font-size:10px;">${acc.email}</span></div>
+                        <span style="font-weight:bold;">Usar</span>
+                    </div>`;
+                });
+                savedBox.innerHTML = html;
+            } else if (savedBox) {
+                savedBox.innerHTML = '';
+            }
+
+            document.getElementById('modal-gmail-login').classList.add('active');
+        }
+
+        function closeGmailLoginModal() {
+            document.getElementById('modal-gmail-login').classList.remove('active');
+        }
+
+        function selectSavedGmailAccount(encodedAcc) {
+            try {
+                var acc = JSON.parse(decodeURIComponent(encodedAcc));
+                document.getElementById('gmail-login-email-input').value = acc.email || '';
+                document.getElementById('gmail-login-name-input').value = acc.name || '';
+            } catch (e) {}
+        }
+
+        function saveGmailAccountToList(email, name, roleName) {
+            if (!email) return;
+            var history = JSON.parse(localStorage.getItem('resgate_saved_gmail_accounts') || '[]');
+            var idx = history.findIndex(item => (item.email || '').toLowerCase() === email.toLowerCase());
+            var entry = { email: email.trim(), name: name.trim() || email.split('@')[0], role: roleName };
+            if (idx >= 0) history[idx] = entry;
+            else history.push(entry);
+            localStorage.setItem('resgate_saved_gmail_accounts', JSON.stringify(history));
+        }
+
+        function submitGmailLogin() {
+            var emailVal = document.getElementById('gmail-login-email-input').value.trim();
+            var nameVal = document.getElementById('gmail-login-name-input').value.trim();
+
+            if (!emailVal || !emailVal.includes('@')) {
+                showTransparentToast("⚠️ Digite um e-mail Gmail valido (ex: nome@gmail.com)");
+                return;
+            }
+
+            var finalName = nameVal || emailVal.split('@')[0];
+            saveGmailAccountToList(emailVal, finalName, pendingGmailRole);
+            closeGmailLoginModal();
+
+            if (pendingGmailRole === 'client') {
+                if (!currentUser) currentUser = {};
+                currentUser.email = emailVal;
+                currentUser.name = finalName;
+                document.getElementById('client-profile-email').value = emailVal;
+                document.getElementById('client-profile-name').value = finalName;
+                localStorage.setItem('resgate_user', JSON.stringify(currentUser));
+                quickDirectLogin('client');
+            } else if (pendingGmailRole === 'winch') {
+                if (!currentMechanic) currentMechanic = {};
+                currentMechanic.email = emailVal;
+                currentMechanic.name = finalName;
+                document.getElementById('edit-mech-email').value = emailVal;
+                document.getElementById('edit-mech-name').value = finalName;
+                localStorage.setItem('resgate_mechanic', JSON.stringify(currentMechanic));
+                openWinchPreCheckModal();
+            } else {
+                if (!currentMechanic) currentMechanic = {};
+                currentMechanic.email = emailVal;
+                currentMechanic.name = finalName;
+                document.getElementById('edit-mech-email').value = emailVal;
+                document.getElementById('edit-mech-name').value = finalName;
+                localStorage.setItem('resgate_mechanic', JSON.stringify(currentMechanic));
+                quickDirectLogin('mechanic');
+            }
+        }
 
         var dbSubscriptions = {};
         function subscribeRtdb(key, path, callback) {
@@ -1345,13 +1655,13 @@
                 prev.src = dataUrl;
                 prev.style.display = 'block';
             }).catch(() => {
-                alert("⚠️ Nao foi possivel carregar a foto.");
+                showTransparentToast("⚠️ Nao foi possivel carregar a foto.");
             });
         }
 
         function fillSpotGpsNow() {
             if (!navigator.geolocation) {
-                alert("⚠️ Geolocalizacao indisponivel neste dispositivo.");
+                showTransparentToast("⚠️ Geolocalizacao indisponivel neste dispositivo.");
                 return;
             }
             navigator.geolocation.getCurrentPosition(function(pos) {
@@ -1365,9 +1675,9 @@
                 }
                 document.getElementById('spot-lat-input').value = lat.toFixed(6);
                 document.getElementById('spot-lng-input').value = lng.toFixed(6);
-                alert("📍 GPS atual cravado no formulario!");
+                showTransparentToast("📍 GPS atual cravado no formulario");
             }, function() {
-                alert("⚠️ Nao foi possivel pegar o GPS. Verifique a permissao.");
+                showTransparentToast("⚠️ Nao foi possivel pegar o GPS.");
             }, { enableHighAccuracy: true });
         }
 
@@ -1381,7 +1691,7 @@
             var lngVal = parseFloat(document.getElementById('spot-lng-input').value);
 
             if (!name) {
-                alert("⚠️ Informe o nome do borracheiro ou estabelecimento.");
+                showTransparentToast("⚠️ Informe o nome do borracheiro ou ponto");
                 return;
             }
 
@@ -1410,7 +1720,7 @@
 
             rtdb.ref('resgate_shops/' + spotId).set(newSpot).then(() => {
                 closeAddNearbySpotModal();
-                alert(`✅ ${name} (${segment} • ${availability}) salvo e exibido nos mapas!`);
+                showTransparentToast(`✅ ${name} salvo no mapa`);
             });
         }
 
@@ -1543,7 +1853,7 @@
             if (!currentPixCopyPaste) return;
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(currentPixCopyPaste).then(() => {
-                    alert("📋 Codigo Pix Copia e Cola copiado! Cole no app de qualquer banco.");
+                    showTransparentToast("📋 Codigo Pix copiado");
                 }).catch(() => {
                     prompt("Copie o codigo Pix abaixo:", currentPixCopyPaste);
                 });
@@ -1556,7 +1866,7 @@
             if (!textVal) return;
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(textVal).then(() => {
-                    alert(`📋 ${labelText || 'Chave Pix'} copiada: ${textVal}`);
+                    showTransparentToast(`📋 ${labelText || 'Chave Pix'} copiada`);
                 }).catch(() => {
                     prompt("Copie abaixo:", textVal);
                 });
@@ -1620,13 +1930,13 @@
                     dPrev.style.display = 'block';
                 }
             }).catch(() => {
-                alert("⚠️ Nao foi possivel processar a imagem. Tente novamente.");
+                showTransparentToast("⚠️ Nao foi possivel processar a imagem");
             });
         }
 
         function confirmWinchPreCheckAndLogin() {
             if (!winchPrecheckVehiclePhoto || !winchPrecheckDocPhoto) {
-                alert("⚠️ E obrigatorio enviar a foto do guincho e a foto/imagem do documento do guincho antes de entrar na conta.");
+                showTransparentToast("⚠️ Envie foto do guincho e documento");
                 return;
             }
             if (!currentMechanic) currentMechanic = {};
@@ -1662,15 +1972,15 @@
             var pixKey = document.getElementById('withdraw-pix-key-input').value.trim();
 
             if (isNaN(amountVal) || amountVal <= 0) {
-                alert("⚠️ Informe um valor valido para pedir o resgate.");
+                showTransparentToast("⚠️ Informe um valor valido de resgate");
                 return;
             }
             if (!pixKey) {
-                alert("⚠️ Informe a Chave Pix para receber o valor do saque.");
+                showTransparentToast("⚠️ Informe a Chave Pix para receber");
                 return;
             }
             if (amountVal > currentWalletBalance) {
-                alert("⚠️ Saldo insuficiente para resgatar esse valor. Seu saldo disponivel e " + formatBRL(currentWalletBalance) + ".");
+                showTransparentToast("⚠️ Saldo insuficiente para resgatar");
                 return;
             }
 
@@ -1680,7 +1990,7 @@
                 return parseFloat((currentBal - amountVal).toFixed(2));
             }, (err, committed) => {
                 if (err || !committed) {
-                    alert("⚠️ Nao foi possivel concluir o pedido de resgate agora. Verifique seu saldo.");
+                    showTransparentToast("⚠️ Nao foi possivel solicitar agora");
                     return;
                 }
 
@@ -1698,7 +2008,7 @@
                 reqData.requestId = refPush.key;
                 refPush.set(reqData).then(() => {
                     document.getElementById('withdraw-amount-input').value = '';
-                    alert(`✅ Pedido de resgate de ${formatBRL(amountVal)} enviado para a chave Pix (${pixKey})!`);
+                    showTransparentToast(`✅ Resgate de ${formatBRL(amountVal)} solicitado`);
                 });
             });
         }
@@ -1772,27 +2082,26 @@
             box.innerHTML = html;
         }
 
-        window.onload = function() {
-            requestSystemNotificationPermission();
+        function hydrateSavedFormsFromStorage() {
             var savedUser = localStorage.getItem('resgate_user');
-            if(savedUser) {
+            if (savedUser) {
                 currentUser = JSON.parse(savedUser);
                 document.getElementById('client-profile-name').value = currentUser.name || '';
+                document.getElementById('client-profile-email').value = currentUser.email || '';
                 document.getElementById('client-profile-phone').value = currentUser.phone || '';
-                if(currentUser.selfie) {
+                if (currentUser.selfie) {
                     var prev = document.getElementById('client-selfie-preview');
                     prev.src = currentUser.selfie;
                     prev.style.display = 'block';
                 }
-                if(currentUser.name) {
-                    document.getElementById('client-profile-form-body').style.display = 'none';
-                    document.getElementById('toggle-client-profile-btn').style.display = 'inline-block';
-                }
             }
+            syncClientCompactBar();
+
             var savedMech = localStorage.getItem('resgate_mechanic');
-            if(savedMech) {
+            if (savedMech) {
                 currentMechanic = JSON.parse(savedMech);
                 document.getElementById('edit-mech-name').value = currentMechanic.name || '';
+                document.getElementById('edit-mech-email').value = currentMechanic.email || '';
                 document.getElementById('edit-mech-specialty').value = currentMechanic.specialty || '';
                 document.getElementById('edit-mech-price').value = currentMechanic.pricePerKm || '3.00';
                 document.getElementById('edit-mech-address').value = currentMechanic.address || '';
@@ -1802,17 +2111,72 @@
                 document.getElementById('withdraw-pix-key-input').value = currentMechanic.pixKey || '';
                 document.getElementById('edit-mech-negotiable').checked = currentMechanic.negotiable || false;
                 document.getElementById('confirm-photo-quality-check').checked = Boolean(currentMechanic.photoConfirmed);
-                if(currentMechanic.shopPhoto) {
+                if (currentMechanic.shopPhoto) {
                     var mPrev = document.getElementById('mech-photo-preview');
                     mPrev.src = currentMechanic.shopPhoto;
                     mPrev.style.display = 'block';
                 }
-                if(currentMechanic.isVerified) {
-                    document.getElementById('mech-profile-form-body').style.display = 'none';
-                    document.getElementById('toggle-profile-view-btn').style.display = 'inline-block';
+            }
+            syncMechCompactBar();
+            refreshMechPhotoNoticeVisibility();
+        }
+
+        window.onload = function() {
+            requestSystemNotificationPermission();
+            hydrateSavedFormsFromStorage();
+
+            var rawSession = localStorage.getItem('resgate_active_session');
+            if (rawSession) {
+                try {
+                    var sess = JSON.parse(rawSession);
+                    if (sess && sess.role && sess.role !== 'welcome') {
+                        if (typeof sess.lat === 'number') clientLat = sess.lat;
+                        if (typeof sess.lng === 'number') clientLng = sess.lng;
+
+                        if (sess.role === 'client' && currentUser) {
+                            currentRole = 'client';
+                            document.getElementById('screen-welcome').classList.remove('active');
+                            document.getElementById('role-client').classList.add('active');
+                            updateLogoutButton();
+                            initClientMap();
+                            loadClientShopsOnMap();
+                            checkClientActiveOrder();
+                            return;
+                        }
+
+                        if ((sess.role === 'mechanic' || sess.role === 'winch') && currentMechanic) {
+                            currentRole = sess.role;
+                            document.getElementById('screen-welcome').classList.remove('active');
+                            document.getElementById('role-mechanic').classList.add('active');
+                            updateLogoutButton();
+                            loadMechanicWallet();
+                            loadWithdrawHistory();
+                            loadMechanicShopsSubscription();
+                            listenLiveOrders();
+                            initMechanicMap();
+                            checkMechanicVerificationState();
+                            if (sess.online && currentMechanic.isVerified && currentMechanic.photoConfirmed) {
+                                isOnline = true;
+                                var btn = document.getElementById('toggle-status-btn');
+                                var text = document.getElementById('status-text');
+                                if (btn && text) {
+                                    btn.className = 'status-btn online';
+                                    btn.innerText = 'Online';
+                                    text.innerText = 'ONLINE';
+                                    text.style.color = '#16a34a';
+                                }
+                                rtdb.ref('resgate_mechanics/' + currentMechanic.id).update({ online: true, lastHeartbeat: Date.now() });
+                                enableKeepAppActive();
+                                startTransmittingMechanicLocation();
+                            }
+                            return;
+                        }
+                    }
+                } catch (e) {
+                    console.log("Sessao:", e);
                 }
             }
-            refreshMechPhotoNoticeVisibility();
+
             goToWelcome();
         };
 
@@ -1821,6 +2185,7 @@
             var history = JSON.parse(localStorage.getItem('resgate_saved_clients_history') || '[]');
             var existingIdx = history.findIndex(u => 
                 (u.name && u.name.toLowerCase() === userObj.name.toLowerCase()) || 
+                (u.email && userObj.email && u.email.toLowerCase() === userObj.email.toLowerCase()) ||
                 (u.phone && u.phone.replace(/\D/g,'') === (userObj.phone || '').replace(/\D/g,''))
             );
             if (existingIdx >= 0) {
@@ -1871,7 +2236,10 @@
 
         function restoreSavedClientAccount(foundUser) {
             currentUser = foundUser;
+            currentUser.savedConfirmed = true;
+            currentUser.collapsedAfterSave = true;
             document.getElementById('client-profile-name').value = foundUser.name || '';
+            document.getElementById('client-profile-email').value = foundUser.email || '';
             document.getElementById('client-profile-phone').value = foundUser.phone || '';
             if (foundUser.selfie) {
                 var prev = document.getElementById('client-selfie-preview');
@@ -1881,10 +2249,8 @@
             document.getElementById('saved-client-match-box').innerHTML = '';
             localStorage.setItem('resgate_user', JSON.stringify(currentUser));
             rtdb.ref('resgate_users_registry/client_current').set(currentUser);
-            
-            document.getElementById('client-profile-form-body').style.display = 'none';
-            document.getElementById('toggle-client-profile-btn').style.display = 'inline-block';
-            alert("✅ Bem-vindo de volta, " + foundUser.name + "! Seus dados e foto foram restaurados.");
+            syncClientCompactBar();
+            showTransparentToast("✅ Dados restaurados para " + foundUser.name);
         }
 
         function setLocationType(type, element) {
@@ -1926,9 +2292,9 @@
                 var prev = document.getElementById('client-selfie-preview');
                 prev.src = compressedUrl;
                 prev.style.display = 'block';
-                alert("📸 Foto do cliente carregada com sucesso!");
+                showTransparentToast("📸 Foto carregada");
             }).catch(() => {
-                alert("⚠️ Erro ao carregar foto.");
+                showTransparentToast("⚠️ Erro ao carregar foto");
             });
         }
 
@@ -1941,9 +2307,9 @@
                 var prev = document.getElementById('mech-photo-preview');
                 prev.src = compressedUrl;
                 prev.style.display = 'block';
-                alert("📸 Foto bonita e iluminada da oficina, moto ou guincho carregada com sucesso!");
+                showTransparentToast("📸 Foto carregada");
             }).catch(() => {
-                alert("⚠️ Erro ao carregar foto.");
+                showTransparentToast("⚠️ Erro ao carregar foto");
             });
         }
 
@@ -1957,11 +2323,10 @@
                     clientLng = pos.coords.longitude;
                     proceedDirectLogin(targetRole, pos.coords.latitude, pos.coords.longitude);
                 }, function() {
-                    alert("⚠️ Ative a geolocalizacao para calculo preciso de distancia.");
-                    proceedDirectLogin(targetRole, -23.4800, -46.3500);
+                    proceedDirectLogin(targetRole, clientLat || -23.4800, clientLng || -46.3500);
                 }, { enableHighAccuracy: true, timeout: 10000 });
             } else {
-                proceedDirectLogin(targetRole, -23.4800, -46.3500);
+                proceedDirectLogin(targetRole, clientLat || -23.4800, clientLng || -46.3500);
             }
         }
 
@@ -1969,31 +2334,41 @@
             if (role === 'client') {
                 if(!currentUser) currentUser = {};
                 var savedName = document.getElementById('client-profile-name').value.trim();
-                currentUser.name = savedName || "Motorista (Google Auth)";
+                var savedEmail = document.getElementById('client-profile-email').value.trim();
+                currentUser.id = currentUser.id || 'CLIENT-' + Math.floor(Math.random() * 90000 + 10000);
+                currentUser.name = savedName || (savedEmail ? savedEmail.split('@')[0] : "Motorista (Gmail)");
+                currentUser.email = savedEmail || currentUser.email || "";
                 currentUser.phone = document.getElementById('client-profile-phone').value || "(11) 99999-9999";
                 if(!currentUser.selfie) currentUser.selfie = "https://images.unsplash.com/photo-1534528741775-53994a69daeb";
                 currentUser.type = "Cliente";
                 
                 document.getElementById('client-profile-name').value = currentUser.name;
+                document.getElementById('client-profile-email').value = currentUser.email;
                 localStorage.setItem('resgate_user', JSON.stringify(currentUser));
                 saveUserToHistoryRegistry(currentUser);
                 rtdb.ref('resgate_users_registry/client_current').set(currentUser);
+                syncClientCompactBar();
 
                 document.getElementById('screen-welcome').classList.remove('active');
                 document.getElementById('role-client').classList.add('active');
+                currentRole = 'client';
+                persistActiveSession('client');
+                updateLogoutButton();
                 initClientMap();
                 loadClientShopsOnMap();
                 checkClientActiveOrder();
             } else {
                 var mechId = (currentMechanic && currentMechanic.id) ? currentMechanic.id : ('MECH-' + Math.floor(Math.random() * 90000 + 10000));
                 var savedMechName = document.getElementById('edit-mech-name').value.trim();
+                var savedMechEmail = document.getElementById('edit-mech-email').value.trim();
                 var vPhoto = (currentMechanic && currentMechanic.winchVehiclePhoto) ? currentMechanic.winchVehiclePhoto : winchPrecheckVehiclePhoto;
                 var dPhoto = (currentMechanic && currentMechanic.winchDocPhoto) ? currentMechanic.winchDocPhoto : winchPrecheckDocPhoto;
                 var sPhoto = (currentMechanic && currentMechanic.shopPhoto) ? currentMechanic.shopPhoto : (vPhoto || "");
 
-                currentMechanic = {
+                currentMechanic = Object.assign({}, currentMechanic || {}, {
                     id: mechId,
-                    name: savedMechName || (role === 'winch' ? "Guincho 24h Express (Google Auth)" : "Oficina Mecanica Parceira (Google Auth)"),
+                    name: savedMechName || (savedMechEmail ? savedMechEmail.split('@')[0] : (role === 'winch' ? "Guincho 24h Express" : "Oficina Mecanica Parceira")),
+                    email: savedMechEmail || (currentMechanic && currentMechanic.email) || "",
                     shopPhoto: sPhoto,
                     winchVehiclePhoto: vPhoto || "",
                     winchDocPhoto: dPhoto || "",
@@ -2005,17 +2380,18 @@
                     address: (currentMechanic && currentMechanic.address) ? currentMechanic.address : "Itaquaquecetuba - SP",
                     hours: (currentMechanic && currentMechanic.hours) ? currentMechanic.hours : "08:00 as 18:00",
                     negotiable: true,
-                    online: false,
+                    online: Boolean(isOnline),
                     photoConfirmed: currentMechanic ? Boolean(currentMechanic.photoConfirmed) : false,
                     isVerified: currentMechanic ? Boolean(currentMechanic.isVerified) : false,
                     type: role === 'winch' ? "Guincho" : "Mecanico",
                     lat: lat,
                     lng: lng
-                };
+                });
                 localStorage.setItem('resgate_mechanic', JSON.stringify(currentMechanic));
                 rtdb.ref('resgate_mechanics/' + mechId).set(currentMechanic);
 
                 document.getElementById('edit-mech-name').value = currentMechanic.name;
+                document.getElementById('edit-mech-email').value = currentMechanic.email;
                 document.getElementById('edit-mech-specialty').value = currentMechanic.specialty;
                 document.getElementById('edit-mech-price').value = currentMechanic.pricePerKm;
                 document.getElementById('edit-mech-address').value = currentMechanic.address;
@@ -2034,17 +2410,19 @@
 
                 document.getElementById('screen-welcome').classList.remove('active');
                 document.getElementById('role-mechanic').classList.add('active');
+                currentRole = role;
+                persistActiveSession(role);
+                updateLogoutButton();
                 loadMechanicWallet();
                 loadWithdrawHistory();
                 loadMechanicShopsSubscription();
                 listenLiveOrders();
                 initMechanicMap();
                 checkMechanicVerificationState();
+                syncMechCompactBar();
                 refreshMechPhotoNoticeVisibility();
             }
-            currentRole = role;
-            updateLogoutButton();
-            alert("✅ Conectado com sucesso via Google e GPS!");
+            showTransparentToast("✅ Conectado com sucesso");
         }
 
         function loadMechanicShopsSubscription() {
@@ -2066,27 +2444,26 @@
         function saveClientProfileData() {
             if(!currentUser) currentUser = {};
             currentUser.name = document.getElementById('client-profile-name').value.trim() || "Motorista";
+            currentUser.email = document.getElementById('client-profile-email').value.trim() || currentUser.email || "";
             currentUser.phone = document.getElementById('client-profile-phone').value.trim() || "(11) 99999-9999";
             currentUser.type = "Cliente";
+            currentUser.savedConfirmed = true;
+            currentUser.collapsedAfterSave = true;
+
             localStorage.setItem('resgate_user', JSON.stringify(currentUser));
             saveUserToHistoryRegistry(currentUser);
             rtdb.ref('resgate_users_registry/client_current').set(currentUser);
+            persistActiveSession('client');
 
-            document.getElementById('client-profile-form-body').style.display = 'none';
-            document.getElementById('toggle-client-profile-btn').style.display = 'inline-block';
-
-            alert("✅ Dados do cliente salvos e arquivados com sucesso!");
+            syncClientCompactBar();
+            showTransparentToast("✅ Dados salvos com sucesso");
         }
 
         function toggleClientProfileEdit() {
-            var formBody = document.getElementById('client-profile-form-body');
-            if(formBody.style.display === 'none') {
-                formBody.style.display = 'block';
-                document.getElementById('toggle-client-profile-btn').innerText = 'Recolher';
-            } else {
-                formBody.style.display = 'none';
-                document.getElementById('toggle-client-profile-btn').innerText = 'Editar Dados';
-            }
+            if (!currentUser) currentUser = {};
+            currentUser.collapsedAfterSave = (currentUser.collapsedAfterSave === false) ? true : false;
+            localStorage.setItem('resgate_user', JSON.stringify(currentUser));
+            syncClientCompactBar();
         }
 
         function updateMechanicProfileSettings() {
@@ -2096,15 +2473,16 @@
             var photoOkChecked = document.getElementById('confirm-photo-quality-check').checked;
             
             if(!nameVal || !phoneVal || !currentMechanic.shopPhoto) {
-                alert("⚠️ Para passar seguranca ao cliente, preencha seus dados obrigatorios e envie uma foto bonita e iluminada da oficina, moto ou guincho!");
+                showTransparentToast("⚠️ Preencha os dados e envie a foto");
                 return;
             }
             if(!photoOkChecked) {
-                alert("⚠️ Marque a caixa confirmando que a foto esta bonita, iluminada e nitida para o cliente.");
+                showTransparentToast("⚠️ Confirme a qualidade da foto");
                 return;
             }
 
             currentMechanic.name = nameVal;
+            currentMechanic.email = document.getElementById('edit-mech-email').value.trim() || currentMechanic.email || "";
             currentMechanic.specialty = document.getElementById('edit-mech-specialty').value.trim();
             currentMechanic.pricePerKm = document.getElementById('edit-mech-price').value.trim();
             currentMechanic.address = document.getElementById('edit-mech-address').value.trim();
@@ -2114,29 +2492,26 @@
             currentMechanic.negotiable = document.getElementById('edit-mech-negotiable').checked;
             currentMechanic.photoConfirmed = true;
             currentMechanic.isVerified = true;
+            currentMechanic.collapsedAfterSave = true;
 
             document.getElementById('withdraw-pix-key-input').value = currentMechanic.pixKey;
 
             localStorage.setItem('resgate_mechanic', JSON.stringify(currentMechanic));
             rtdb.ref('resgate_mechanics/' + currentMechanic.id).set(currentMechanic);
+            persistActiveSession(currentRole);
 
-            document.getElementById('mech-profile-form-body').style.display = 'none';
-            document.getElementById('toggle-profile-view-btn').style.display = 'inline-block';
+            syncMechCompactBar();
             checkMechanicVerificationState();
             refreshMechPhotoNoticeVisibility();
 
-            alert("✅ Dados salvos e foto confirmada! O aviso foi removido da tela principal.");
+            showTransparentToast("✅ Dados salvos e foto confirmada");
         }
 
         function toggleMechProfileEdit() {
-            var formBody = document.getElementById('mech-profile-form-body');
-            if(formBody.style.display === 'none') {
-                formBody.style.display = 'block';
-                document.getElementById('toggle-profile-view-btn').innerText = 'Recolher';
-            } else {
-                formBody.style.display = 'none';
-                document.getElementById('toggle-profile-view-btn').innerText = 'Editar Dados';
-            }
+            if (!currentMechanic) return;
+            currentMechanic.collapsedAfterSave = (currentMechanic.collapsedAfterSave === false) ? true : false;
+            localStorage.setItem('resgate_mechanic', JSON.stringify(currentMechanic));
+            syncMechCompactBar();
         }
 
         function checkMechanicVerificationState() {
@@ -2167,9 +2542,9 @@
                 currentRole = 'admin';
                 updateLogoutButton();
                 loadAdminData();
-                alert("✅ Painel Administrativo acessado!");
+                showTransparentToast("✅ Painel Admin acessado");
             } else {
-                alert("❌ PIN Incorreto!");
+                showTransparentToast("❌ PIN incorreto");
             }
         }
 
@@ -2287,7 +2662,7 @@
                             id: proId,
                             name: m.name,
                             type: m.type || "Mecanico / Prestador",
-                            phone: m.nightPhone || m.phone || "Nao informado",
+                            phone: m.nightPhone || m.phone || m.email || "Nao informado",
                             photo: m.shopPhoto || m.winchVehiclePhoto || "https://images.unsplash.com/photo-1581092335397-9583fe92d232"
                         });
 
@@ -2313,7 +2688,7 @@
                             id: child.key,
                             name: u.name,
                             type: "Cliente / Motorista",
-                            phone: u.phone || "Nao informado",
+                            phone: u.phone || u.email || "Nao informado",
                             photo: u.selfie || "https://images.unsplash.com/photo-1534528741775-53994a69daeb"
                         });
                     });
@@ -2341,7 +2716,7 @@
                 status: 'pago',
                 paidAt: Date.now()
             }).then(() => {
-                alert("✅ Resgate marcado como PAGO!");
+                showTransparentToast("✅ Resgate marcado como PAGO");
             });
         }
 
@@ -2354,7 +2729,7 @@
                 rtdb.ref('resgate_wallets/' + mechId).transaction((curr) => {
                     return parseFloat(((parseFloat(curr || 0)) + parseFloat(amountFloat || 0)).toFixed(2));
                 });
-                alert("↩️ Resgate recusado e valor devolvido para a carteira do profissional.");
+                showTransparentToast("↩️ Resgate recusado e estornado");
             });
         }
 
@@ -2364,6 +2739,7 @@
             document.getElementById('pro-detail-photo').src = pro.shopPhoto || pro.winchVehiclePhoto || 'https://images.unsplash.com/photo-1581092335397-9583fe92d232';
             document.getElementById('pro-detail-info').innerHTML = `
                 <p><b>Nome:</b> ${pro.name || '--'}</p>
+                <p><b>Gmail:</b> ${pro.email || '--'}</p>
                 <p><b>Perfil:</b> ${pro.type || 'Profissional'}</p>
                 <p><b>Especialidade:</b> ${pro.specialty || '--'}</p>
                 <p><b>Endereco:</b> ${pro.address || '--'}</p>
@@ -2466,7 +2842,7 @@
             var shop = cachedAdminShops[shopId];
             if (!shop) return;
             if (!navigator.geolocation) {
-                alert("⚠️ Geolocalizacao nao disponivel neste navegador.");
+                showTransparentToast("⚠️ Geolocalizacao indisponivel");
                 return;
             }
             navigator.geolocation.getCurrentPosition(function(pos) {
@@ -2476,10 +2852,10 @@
                     lat: newLat,
                     lng: newLng
                 }).then(() => {
-                    alert(`📍 GPS cravado para "${shop.name}"!\nLat: ${newLat} | Lng: ${newLng}`);
+                    showTransparentToast(`📍 GPS cravado para ${shop.name}`);
                 });
             }, function() {
-                alert("⚠️ Nao foi possivel capturar o GPS. Verifique a permissao de localizacao.");
+                showTransparentToast("⚠️ Erro ao obter GPS");
             }, { enableHighAccuracy: true });
         }
 
@@ -2505,15 +2881,15 @@
 
         function stampGpsInEditModal() {
             if (!navigator.geolocation) {
-                alert("⚠️ Geolocalizacao nao disponivel neste navegador.");
+                showTransparentToast("⚠️ Geolocalizacao indisponivel");
                 return;
             }
             navigator.geolocation.getCurrentPosition(function(pos) {
                 document.getElementById('edit-shop-lat').value = pos.coords.latitude.toFixed(6);
                 document.getElementById('edit-shop-lng').value = pos.coords.longitude.toFixed(6);
-                alert("📍 Coordenadas GPS atualizadas no formulario!");
+                showTransparentToast("📍 Coordenadas atualizadas");
             }, function() {
-                alert("⚠️ Erro ao obter GPS.");
+                showTransparentToast("⚠️ Erro ao obter GPS");
             }, { enableHighAccuracy: true });
         }
 
@@ -2539,7 +2915,7 @@
 
             rtdb.ref('resgate_shops/' + shopId).update(updatedShop).then(() => {
                 closeEditShopModal();
-                alert("✅ Dados da oficina atualizados com sucesso!");
+                showTransparentToast("✅ Estabelecimento atualizado");
             });
         }
 
@@ -2548,7 +2924,7 @@
             var nome = s ? s.name : shopId;
             if (confirm(`Deseja excluir a oficina "${nome}" do mapa?`)) {
                 rtdb.ref('resgate_shops/' + shopId).remove().then(() => {
-                    alert("🗑️ Oficina removida.");
+                    showTransparentToast("🗑️ Oficina removida");
                 });
             }
         }
@@ -2558,9 +2934,9 @@
                 navigator.geolocation.getCurrentPosition(function(pos) {
                     document.getElementById('adm-shop-lat').value = pos.coords.latitude.toFixed(6);
                     document.getElementById('adm-shop-lng').value = pos.coords.longitude.toFixed(6);
-                    alert("📍 Coordenadas GPS capturadas!");
+                    showTransparentToast("📍 GPS capturado");
                 }, function() {
-                    alert("⚠️ Erro ao obter GPS.");
+                    showTransparentToast("⚠️ Erro ao obter GPS");
                 }, { enableHighAccuracy: true });
             }
         }
@@ -2586,7 +2962,7 @@
             };
 
             rtdb.ref('resgate_shops/' + newShop.id).set(newShop).then(() => {
-                alert("✅ Estabelecimento cadastrado com sucesso e publicado no mapa!");
+                showTransparentToast("✅ Estabelecimento publicado no mapa");
                 document.getElementById('adm-shop-name').value = '';
                 document.getElementById('adm-shop-addr').value = '';
                 document.getElementById('adm-shop-phone').value = '';
@@ -2654,7 +3030,7 @@
             }
 
             rtdb.ref(selectedAccountToEditKey).update(updateData).then(() => {
-                alert("✅ Conta atualizada com sucesso!");
+                showTransparentToast("✅ Conta atualizada");
                 closeAccountDetailModal();
                 openLoggedUsersModal();
             });
@@ -2664,7 +3040,7 @@
             if(!selectedAccountToEditKey) return;
             if(confirm("Tem certeza que deseja excluir este registro/log do sistema?")) {
                 rtdb.ref(selectedAccountToEditKey).remove().then(() => {
-                    alert("🗑️ Log excluido com sucesso!");
+                    showTransparentToast("🗑️ Log excluido");
                     closeAccountDetailModal();
                     openLoggedUsersModal();
                 });
@@ -2679,6 +3055,7 @@
 
         function goToWelcome() {
             currentRole = 'welcome';
+            persistActiveSession('welcome');
             document.getElementById('screen-welcome').classList.add('active');
             document.getElementById('role-client').classList.remove('active');
             document.getElementById('role-mechanic').classList.remove('active');
@@ -2697,15 +3074,16 @@
                 saveUserToHistoryRegistry(currentUser);
             }
             if(watchPosId) navigator.geolocation.clearWatch(watchPosId);
-            currentUser = null;
+            persistActiveSession('welcome');
             goToWelcome();
-            alert("👋 Voce saiu da conta. Seus dados ficaram salvos no sistema para proximo acesso rapido!");
+            showTransparentToast("👋 Sessao encerrada e dados salvos");
         }
 
         function logoutCurrentRole() {
             if(watchPosId) navigator.geolocation.clearWatch(watchPosId);
             if(currentUser) saveUserToHistoryRegistry(currentUser);
             if(currentMechanic) localStorage.setItem('resgate_mechanic', JSON.stringify(currentMechanic));
+            persistActiveSession('welcome');
             goToWelcome();
         }
 
@@ -2732,6 +3110,7 @@
                 navigator.geolocation.getCurrentPosition(function(pos) {
                     clientLat = pos.coords.latitude;
                     clientLng = pos.coords.longitude;
+                    persistActiveSession(currentRole);
                     mapClient.setView([clientLat, clientLng], 13);
                     loadClientShopsOnMap();
                 }, function() {}, { enableHighAccuracy: true, timeout: 10000 });
@@ -2813,9 +3192,10 @@
                 navigator.geolocation.getCurrentPosition(function(pos) {
                     clientLat = pos.coords.latitude;
                     clientLng = pos.coords.longitude;
+                    persistActiveSession(currentRole);
                     if (mapClient) mapClient.setView([clientLat, clientLng], 13);
                     loadClientShopsOnMap();
-                    alert("🔄 GPS e lista de oficinas proximas atualizados!");
+                    showTransparentToast("🔄 GPS e mapa atualizados");
                 }, function() {
                     loadClientShopsOnMap();
                 });
@@ -3053,7 +3433,7 @@
                 document.getElementById('display-client-pin').innerText = pin;
                 listenChatMessages(orderId, 'client-chat-messages');
                 trackMechanicOnClientMap(orderId);
-                alert("✅ Socorro solicitado! Procurando prestador mais proximo...");
+                showTransparentToast("✅ Socorro solicitado");
             });
         }
 
@@ -3076,7 +3456,7 @@
         function executeOrderCancellation() {
             if(activeOrderId) {
                 rtdb.ref('resgate_orders/' + activeOrderId).update({ status: 'cancelled' }).then(() => {
-                    alert("🚫 Chamado cancelado com sucesso.");
+                    showTransparentToast("🚫 Chamado cancelado");
                     resetClientToNewOrder();
                 });
             } else {
@@ -3137,7 +3517,7 @@
             }).then(() => {
                 document.getElementById('modal-client-rate-mech').classList.remove('active');
                 document.getElementById('client-rate-mech-comment').value = '';
-                alert("⭐ Obrigado! Sua avaliacao foi registrada com sucesso.");
+                showTransparentToast("⭐ Avaliacao enviada");
             });
         }
 
@@ -3179,7 +3559,7 @@
                 mapClient.removeLayer(mechLiveMarker);
                 mechLiveMarker = null;
             }
-            if(!silent) alert("🔄 Pronto para um novo pedido de socorro!");
+            if(!silent) showTransparentToast("🔄 Pronto para novo chamado");
         }
 
         function sendChatMessage(sender) {
@@ -3211,7 +3591,7 @@
 
         function toggleStatus() {
             if(!currentMechanic || !currentMechanic.isVerified || !currentMechanic.shopPhoto || !currentMechanic.photoConfirmed) {
-                alert("⚠️ Voce precisa enviar e confirmar uma foto bonita e iluminada da oficina, moto ou guincho e salvar seus dados para ficar online e aceitar chamados.");
+                showTransparentToast("⚠️ Confirme dados e foto primeiro");
                 return;
             }
 
@@ -3224,14 +3604,16 @@
                 enableKeepAppActive();
                 btn.className = 'status-btn online'; btn.innerText = 'Online'; text.innerText = 'ONLINE'; text.style.color = '#16a34a';
                 rtdb.ref('resgate_mechanics/' + currentMechanic.id).update({ online: true, lastHeartbeat: Date.now() });
+                persistActiveSession(currentRole);
                 startTransmittingMechanicLocation();
-                alert("🟢 Voce esta online! Notificacoes e alerta sonoro ativados.");
+                showTransparentToast("🟢 Voce esta ONLINE");
             } else {
                 disableKeepAppActive();
                 btn.className = 'status-btn'; btn.innerText = 'Ficar Online'; text.innerText = 'OFFLINE'; text.style.color = '#64748b';
                 rtdb.ref('resgate_mechanics/' + currentMechanic.id).update({ online: false });
+                persistActiveSession(currentRole);
                 if(watchPosId) navigator.geolocation.clearWatch(watchPosId);
-                alert("🔴 Voce esta offline.");
+                showTransparentToast("🔴 Voce esta OFFLINE");
             }
         }
 
@@ -3243,6 +3625,7 @@
                     if(currentMechanic) {
                         currentMechanic.lat = lat;
                         currentMechanic.lng = lng;
+                        localStorage.setItem('resgate_mechanic', JSON.stringify(currentMechanic));
                         rtdb.ref('resgate_mechanics/' + currentMechanic.id).update({ lat: lat, lng: lng, lastHeartbeat: Date.now() });
                         if(mechSelfMarker && mapMechanic) mechSelfMarker.setLatLng([lat, lng]);
                         if(activeOrderId) {
@@ -3334,7 +3717,7 @@
 
         function acceptOrder(orderId, orderLat, orderLng) {
             if(!currentMechanic || !currentMechanic.isVerified || !currentMechanic.shopPhoto || !currentMechanic.photoConfirmed) {
-                alert("⚠️ Envie e confirme uma foto bonita e iluminada da oficina, moto ou guincho antes de aceitar chamados.");
+                showTransparentToast("⚠️ Confirme foto e dados primeiro");
                 return;
             }
             var exactDist = calculateDistanceKm(currentMechanic.lat, currentMechanic.lng, orderLat, orderLng);
@@ -3356,7 +3739,7 @@
                 platformFee: finalFee.toFixed(2)
             });
             activeOrderId = orderId;
-            alert(`✅ Chamado aceito! Distancia: ${exactDist} km | Valor total calculado: ${formatBRL(finalClientTotal)}`);
+            showTransparentToast(`✅ Chamado aceito (${exactDist} km)`);
         }
 
         var closingOrderId = null;
@@ -3421,7 +3804,7 @@
                 var order = snap.val();
                 if(!order) return;
                 if(pinInput !== order.clientPin) {
-                    alert("❌ PIN incorreto! Peca o codigo de 4 digitos na tela do cliente.");
+                    showTransparentToast("❌ PIN incorreto");
                     return;
                 }
 
@@ -3451,11 +3834,7 @@
                             document.getElementById('input-closing-pin').value = '';
                             closeClosingModal();
                             activeOrderId = null;
-                            var msg = "✅ Servico Concluido com Sucesso!";
-                            if (onlineChangeToSend > 0) {
-                                msg += `\n💸 Troco online de ${formatBRL(onlineChangeToSend)} enviado ao cliente e debitado do seu saldo.`;
-                            }
-                            alert(msg);
+                            showTransparentToast("✅ Servico concluido com sucesso");
                         });
                     }
                 });
